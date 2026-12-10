@@ -562,8 +562,9 @@ function renderHealth() {
       ${st.items.map(it => tick(shopKey(st, it), !!S.topics[shopKey(st, it)], it.t, it.q)).join('')}</div>`).join('')}
     <p class="foot">Halal meat only. The list clears itself every Sunday.</p></section>
 
-  <section class="sec" aria-label="Sunday cook"><h2>Sunday cook · about 1½ hours</h2><div class="group">
-    <ol class="steps">${H.cook.map(s => `<li>${esc(s)}</li>`).join('')}</ol></div></section>`;
+  ${(typeof H.cook[0] === 'string' ? [{ t: 'Sunday cook', steps: H.cook }] : H.cook).map(sec => `
+  <section class="sec" aria-label="${esc(sec.t)}"><h2>${esc(sec.t)}</h2><div class="group">
+    <ol class="steps">${sec.steps.map(x => `<li>${esc(x)}</li>`).join('')}</ol></div></section>`).join('')}`;
 }
 
 function renderSheet() {
@@ -755,7 +756,7 @@ rebuild(); render(); sync();
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).catch(() => {});
 // Home-screen apps on iPhone resume instead of reloading. When the app comes back, check for a newer
 // version and reload into it (not while a course sheet is open). Bump VERSION on every change.
-const VERSION = '2026-12-09c';
+const VERSION = '2026-12-09d';
 async function checkUpdate() {
   try {
     const t = await (await fetch('index.html?fresh=' + Date.now(), { cache: 'no-store' })).text();
