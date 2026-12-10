@@ -258,6 +258,10 @@ const LIFE = [
 ];
 let ALL = [...LIFE], byId = Object.fromEntries(ALL.map(c => [c.id, c]));
 const slug = s => s.toLowerCase().replace(/[^a-z0-9]+/g,'-').slice(0,40);
+// An item is done when the plan says so or you tap it. Done items drop their hours (h) from the budget.
+const doneKey = (c, it) => 'done:' + c.id + ':' + slug(it.t);
+const isDone = (c, it) => !!(it.done || S.topics[doneKey(c, it)]);
+const hoursOf = c => c.hours - c.items.filter(it => it.h && isDone(c, it)).reduce((a, it) => a + it.h, 0);
 function setPlan(p) {
   if (!p || !Array.isArray(p.courses)) return;
   MIN_DAILY = p.min || 10; START = p.start || START;
@@ -343,7 +347,7 @@ function stats(c) {
   }
   if (c.life) return { todayM, total, goal: 0, pct: 0 };
   const left = dayDiff(t, c.end);
-  const remaining = Math.max(0, c.hours * 60 - before);
+  const remaining = Math.max(0, hoursOf(c) * 60 - before);
   const goal = left < 0 ? 0 : left === 0 ? MIN_DAILY : Math.max(MIN_DAILY, Math.ceil(remaining / left / 5) * 5);
   const done = c.topicList.filter(x => S.topics[x.key]).length;
   const nextTopic = c.topicList.find(x => !S.topics[x.key]);
@@ -375,8 +379,9 @@ function statusPill(st) {
 
 function renderToday() {
   const t = today();
-  const active = COURSES.filter(c => dayDiff(t, c.end) >= 0);
-  const finished = COURSES.filter(c => dayDiff(t, c.end) < 0);
+  const isActive = c => dayDiff(t, c.end) >= 0 && c.items.some(it => !isDone(c, it));
+  const active = COURSES.filter(isActive);
+  const finished = COURSES.filter(c => !isActive(c));
   const st = Object.fromEntries(ALL.map(c => [c.id, stats(c)]));
   active.sort((a, b) => (st[b.id].goal - st[b.id].todayM) - (st[a.id].goal - st[a.id].todayM) || st[b.id].goal - st[a.id].goal);
   const touched = active.filter(c => st[c.id].todayM > 0).length;
@@ -384,7 +389,7 @@ function renderToday() {
 
   const upcoming = [];
   for (const c of COURSES) for (const it of c.items) {
-    if (it.d && pdt(it.d) < new Date()) continue;
+    if (isDone(c, it) || (it.d && pdt(it.d) < new Date())) continue;
     upcoming.push({ c, it });
   }
   upcoming.sort((a, b) => (a.it.d ? pdt(a.it.d) : Infinity) - (b.it.d ? pdt(b.it.d) : Infinity));
@@ -405,7 +410,7 @@ function renderToday() {
       const cd = countdown(it.d), hot = it.d && dayDiff(t, it.d) <= 2;
       return `<button class="tile" style="--c:var(--c-${c.id})" data-open="${c.id}">
         <span class="when">${esc(whenStr(it.d))}</span><span class="what">${esc(it.t)}</span><span class="course">${esc(c.name)}</span>
-        <span class="pill ${hot ? 'hot' : ''}">${it.exam ? 'Exam · ' : 'Due · '}${esc(cd)}</span></button>`; }).join('')}</div>
+        <span class="pill ${hot ? 'hot' : ''}">${it.exam ? 'Exam · ' : it.todo ? 'To do · ' : 'Due · '}${esc(cd)}</span></button>`; }).join('')}</div>
   </section>
 
   <section class="sec" aria-label="Courses">
@@ -464,8 +469,8 @@ function renderHistory() {
   <section class="sec"><h2>Hours vs plan</h2><div class="group">${COURSES.map(c => { const s = stats(c); return `
     <button class="irow" style="--c:var(--c-${c.id});width:100%;text-align:left" data-open="${c.id}">
       <div class="grow" style="display:flex;flex-direction:column;gap:6px">
-        <div style="display:flex;justify-content:space-between;gap:8px"><span class="l1">${esc(c.name)}</span><span class="l2">${fmt(s.total)} / ${c.hours}h</span></div>
-        <div class="bar"><i style="width:${Math.min(100, s.total / (c.hours * 60) * 100)}%"></i></div>
+        <div style="display:flex;justify-content:space-between;gap:8px"><span class="l1">${esc(c.name)}</span><span class="l2">${fmt(s.total)} / ${hoursOf(c)}h</span></div>
+        <div class="bar"><i style="width:${Math.min(100, s.total / (hoursOf(c) * 60 || 1) * 100)}%"></i></div>
         <span class="l2">${s.done} of ${c.topicList.length} topics · ${esc(c.grade)}</span>
       </div></button>`; }).join('')}</div></section>
 
@@ -506,14 +511,19 @@ function renderSheet() {
     ${c.life ? '' : `
     <section class="sec"><h2>Plan</h2><div class="group">
       <div class="irow"><div class="grow" style="display:flex;flex-direction:column;gap:6px">
-        <div style="display:flex;justify-content:space-between;gap:8px"><span class="l1">${fmt(s.total)} of ${c.hours}h</span><span class="l2">${esc(c.grade)}</span></div>
-        <div class="bar"><i style="width:${Math.min(100, s.total / (c.hours * 60) * 100)}%"></i></div>
+        <div style="display:flex;justify-content:space-between;gap:8px"><span class="l1">${fmt(s.total)} of ${hoursOf(c)}h</span><span class="l2">${esc(c.grade)}</span></div>
+        <div class="bar"><i style="width:${Math.min(100, s.total / (hoursOf(c) * 60 || 1) * 100)}%"></i></div>
         <span class="l2">${esc(c.risk)}</span></div></div>
-      ${c.items.map(it => `<div class="irow"><div class="grow"><div class="l1">${esc(it.t)}</div><div class="l2">${esc(whenStr(it.d))}${it.note ? ' · ' + esc(it.note) : ''}</div></div>
-        <span class="pill ${it.d && dayDiff(t, it.d) <= 2 && dayDiff(t, it.d) >= 0 ? 'hot' : ''}">${esc(countdown(it.d))}</span></div>`).join('')}
-    </div></section>
+      ${c.items.map(it => { const dn = isDone(c, it), k = doneKey(c, it);
+        const right = dn ? `<span class="pill" style="color:var(--green)">Done</span>`
+          : `<span class="pill ${it.d && dayDiff(t, it.d) <= 2 && dayDiff(t, it.d) >= 0 ? 'hot' : ''}">${esc(countdown(it.d))}</span>`;
+        const body = `<div class="grow"><div class="l1">${esc(it.t)}</div><div class="l2">${esc(whenStr(it.d))}${it.note ? ' · ' + esc(it.note) : ''}</div></div>${right}`;
+        // Exams can't be "done" early; anything else: tap to mark done (it.done in the plan can't be untapped)
+        return it.exam || it.done ? `<div class="irow">${body}</div>`
+          : `<button class="irow" style="width:100%;text-align:left" data-topic="${esc(k)}" role="checkbox" aria-checked="${dn}">${body}</button>`; }).join('')}
+    </div><p class="foot">Tap an assignment when it's handed in. Its hours come off your goal, so you don't have to log time for it.</p></section>
 
-    <section class="sec"><h2>Topics · ${s.done} of ${c.topicList.length}</h2><div class="group">${c.topicList.map(x => `
+    <section class="sec"><h2>Topics ·${s.done} of ${c.topicList.length}</h2><div class="group">${c.topicList.map(x => `
       <button class="topic ${S.topics[x.key] ? 'on' : ''}" data-topic="${esc(x.key)}" role="checkbox" aria-checked="${S.topics[x.key] ? 'true' : 'false'}">
         <span class="box">${CHECK}</span><span class="tt">${esc(x.t)}</span>${s.nextTopic && s.nextTopic.key === x.key ? '<span class="next">Next</span>' : ''}</button>`).join('')}</div>
       <p class="foot">Tap a topic when you've studied it. The first unticked one shows on Today.</p></section>
