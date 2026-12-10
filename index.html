@@ -489,7 +489,8 @@ function renderHistory() {
 
 /* ---------- Health: ticks and weigh-ins are saved as topic keys (health:meal|buy|workout|weight:...) ---------- */
 // ponytail: one Sheet row per tick (~55 a week); prune old health:* rows if the topics tab ever gets slow.
-const sundayOf = k => { const d = pday(k); d.setDate(d.getDate() - d.getDay()); return dkey(d); };
+// The grocery week starts on shop day (plan health.shopDay, 0 = Sunday ... 6 = Saturday).
+const weekOf = k => { const d = pday(k); d.setDate(d.getDate() - (d.getDay() - (HEALTH.shopDay ?? 0) + 7) % 7); return dkey(d); };
 const mealsOn = k => HEALTH.meals.filter(m => S.topics[`health:meal:${k}:${m.id}`]).length;
 function mealStreak() {
   let n = 0; const d = new Date(), full = k => mealsOn(k) === HEALTH.meals.length;
@@ -515,7 +516,8 @@ const tick = (key, on, title, meta) => `<button class="topic ${on ? 'on' : ''}" 
 function renderHealth() {
   const H = HEALTH;
   if (!H) return `<p class="banner">No health plan yet. It lives in the plan in your Google Sheet.</p>`;
-  const t = today(), wk = sundayOf(t), done = mealsOn(t), sk = mealStreak();
+  const t = today(), wk = weekOf(t), done = mealsOn(t), sk = mealStreak();
+  const day = ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'][H.shopDay ?? 0], started = !H.from || t >= H.from;
   const ws = weighIns(), now = ws.length ? ws[ws.length - 1].kg : H.start;
   const pct = Math.max(0, Math.min(100, (now - H.start) / (H.goal - H.start) * 100));
   const rows = ws.map((w, i) => ({ ...w, ch: w.kg - (i ? ws[i - 1].kg : H.start), gap: i ? dayDiff(ws[i - 1].date, w.date) : 0 }));
@@ -528,6 +530,7 @@ function renderHealth() {
   const shopAll = H.shop.flatMap(st => st.items.map(it => shopKey(st, it)));
   const shopDone = shopAll.filter(k => S.topics[k]).length;
   return `
+  ${started ? `
   <section class="summary" aria-label="Eating today" style="--c:var(--green)">
     <div class="stack"><span class="sub">Eaten today</span><span class="big">${done}/${H.meals.length}</span></div>
     <div class="stack" style="text-align:right;align-items:flex-end">
@@ -554,13 +557,13 @@ function renderHealth() {
   </div>
     <div class="custom"><input class="note" id="weight-in" inputmode="decimal" placeholder="${todayW ? `Today: ${kgStr(todayW.kg)} kg` : 'Weight in kg'}" value="${esc(S.wIn)}" autocomplete="off" style="grid-column:1 / 3;background:var(--fill2);min-height:36px;padding:6px 12px">
       <button class="logbtn" data-weigh="1" style="--c:var(--green)">Save</button></div>
-    <p class="foot">Sunday morning, before you eat and before you shop. Same scale each time.</p></section>
+    <p class="foot">${day} morning, before you eat and before you shop. Same scale each time.</p></section>` : `<p class="banner">Starts ${esc(whenStr(H.from).split(' · ')[0])}. Exams first. The list and recipes are below so you can look ahead.</p>`}
 
   <section class="sec" aria-label="Groceries" style="--c:var(--green)"><h2>Groceries · ${shopDone} of ${shopAll.length}</h2>
     ${H.shop.map(st => `<div class="group">
       <div class="irow"><span class="l2" style="font-weight:600;text-transform:uppercase;letter-spacing:.3px">${esc(st.store)}</span></div>
       ${st.items.map(it => tick(shopKey(st, it), !!S.topics[shopKey(st, it)], it.t, it.q)).join('')}</div>`).join('')}
-    <p class="foot">Halal meat only. The list clears itself every Sunday.</p></section>
+    <p class="foot">Halal meat only. The list clears itself every ${day}.</p></section>
 
   ${(typeof H.cook[0] === 'string' ? [{ t: 'Sunday cook', steps: H.cook }] : H.cook).map(sec => `
   <section class="sec" aria-label="${esc(sec.t)}"><h2>${esc(sec.t)}</h2><div class="group">
@@ -756,7 +759,7 @@ rebuild(); render(); sync();
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).catch(() => {});
 // Home-screen apps on iPhone resume instead of reloading. When the app comes back, check for a newer
 // version and reload into it (not while a course sheet is open). Bump VERSION on every change.
-const VERSION = '2026-12-09d';
+const VERSION = '2026-12-09e';
 async function checkUpdate() {
   try {
     const t = await (await fetch('index.html?fresh=' + Date.now(), { cache: 'no-store' })).text();
