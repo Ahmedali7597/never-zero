@@ -667,7 +667,21 @@ try { const v = localStorage.getItem(LS + '-view'); if (v === 'history') { S.vie
   document.querySelectorAll('#seg button').forEach(b => b.setAttribute('aria-selected', String(b.dataset.v === 'history'))); } } catch {}
 render();
 rebuild(); render(); sync();
-if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).catch(() => {});
+// Home-screen apps on iPhone resume instead of reloading. When the app comes back, check for a newer
+// version and reload into it (not while a course sheet is open). Bump VERSION on every change.
+const VERSION = '2026-12-09b';
+async function checkUpdate() {
+  try {
+    const t = await (await fetch('index.html?fresh=' + Date.now(), { cache: 'no-store' })).text();
+    const v = (t.match(/const VERSION = '([^']+)'/) || [])[1];
+    // Reload at most once per new version, so a stale copy can never cause a reload loop.
+    if (v && v !== VERSION && !S.open && sessionStorage.getItem('nz-reloaded') !== v) {
+      sessionStorage.setItem('nz-reloaded', v); location.reload(); }
+  } catch {}
+}
+checkUpdate();
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') checkUpdate(); });
 let lastDay = today();
 setInterval(() => { if (today() !== lastDay) { lastDay = today(); render(); } }, 60000);
 </script>
