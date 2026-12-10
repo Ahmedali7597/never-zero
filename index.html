@@ -63,11 +63,15 @@ h1{font:700 34px/1.1 var(--font-d);letter-spacing:.2px;margin:0;text-wrap:balanc
 #view{display:contents}
 
 /* Segmented control */
-.seg{display:grid;grid-template-columns:1fr 1fr;background:var(--fill);border-radius:9px;padding:2px;position:relative}
+.seg{display:grid;grid-template-columns:1fr 1fr 1fr;background:var(--fill);border-radius:9px;padding:2px;position:relative}
 .seg button{position:relative;z-index:1;font-size:13px;font-weight:600;padding:7px 0;border-radius:7px;color:var(--label)}
-.seg .thumb{position:absolute;top:2px;bottom:2px;left:2px;width:calc(50% - 2px);background:var(--thumb);border-radius:7px;
+.seg .thumb{position:absolute;top:2px;bottom:2px;left:2px;width:calc((100% - 4px) / 3);background:var(--thumb);border-radius:7px;
   box-shadow:0 3px 8px rgba(0,0,0,.12),0 3px 1px rgba(0,0,0,.04);transition:transform .35s var(--spring)}
 .seg[data-v="history"] .thumb{transform:translateX(100%)}
+.seg[data-v="health"] .thumb{transform:translateX(200%)}
+.steps{margin:0;padding:12px 16px 12px 36px;display:flex;flex-direction:column;gap:10px;font-size:15px;line-height:1.35}
+.warn{color:var(--orange);font-weight:600}
+.topic .l2{font-size:13px;color:var(--label2)}
 
 /* Summary */
 .summary{background:var(--card);border-radius:14px;padding:16px;display:grid;grid-template-columns:auto 1fr;gap:16px;align-items:center}
@@ -230,6 +234,7 @@ h1{font:700 34px/1.1 var(--font-d);letter-spacing:.2px;margin:0;text-wrap:balanc
     <div class="thumb"></div>
     <button role="tab" id="tab-today" aria-selected="true" data-v="today">Today</button>
     <button role="tab" id="tab-history" aria-selected="false" data-v="history">Progress</button>
+    <button role="tab" id="tab-health" aria-selected="false" data-v="health">Health</button>
   </div>
   <div id="banner"></div>
   <main id="view"></main>
@@ -253,7 +258,7 @@ h1{font:700 34px/1.1 var(--font-d);letter-spacing:.2px;margin:0;text-wrap:balanc
 <script>
 /* ---------- Plan: loaded from your private Google Sheet (never in this public file) ---------- */
 let MIN_DAILY = 10, START = '2026-11-29';
-let COURSES = [];
+let COURSES = [], HEALTH = null;
 const LIFE = [
   { id:'free', name:'Free time', code:'GTA 6 and everything else', life:true },
   { id:'game', name:'Game project', code:'Light until Dec 17, then all yours', life:true },
@@ -266,7 +271,7 @@ const isDone = (c, it) => !!(it.done || S.topics[doneKey(c, it)]);
 const hoursOf = c => c.hours - c.items.filter(it => it.h && isDone(c, it)).reduce((a, it) => a + it.h, 0);
 function setPlan(p) {
   if (!p || !Array.isArray(p.courses)) return;
-  MIN_DAILY = p.min || 10; START = p.start || START;
+  MIN_DAILY = p.min || 10; START = p.start || START; HEALTH = p.health || null;
   COURSES = p.courses.map(c => ({ ...c, topicList: (c.topics || []).map(t => ({ key: c.id + ':' + slug(t), t })) }));
   ALL = [...COURSES, ...LIFE]; byId = Object.fromEntries(ALL.map(c => [c.id, c]));
 }
@@ -292,7 +297,7 @@ const CHEV = '<svg class="chev" viewBox="0 0 8 13" aria-hidden="true"><path d="M
 /* ---------- State + sync (Google Sheet through your private Apps Script; works offline) ---------- */
 const API = 'https://script.google.com/macros/s/AKfycbyRkR38eJrlUSBJ23nZjGEcH4E0eLqLxNE1WFFSO-YV4ax0Ws1L7TdM_N8aTeZIUMJZ/exec';
 const LS = 'never-zero-v2';
-const S = { days:{}, topics:{}, links:{}, sync:'loading', view:'today', open:null, custom:30, note:'', copyText:null, key:null, keyError:'' };
+const S = { days:{}, topics:{}, links:{}, sync:'loading', view:'today', open:null, custom:30, note:'', copyText:null, key:null, keyError:'', wIn:'' };
 let server = { plan:null, log:[], topics:{}, links:{} }, outbox = [];
 try { const o = JSON.parse(localStorage.getItem(LS) || '{}'); if (o.server) server = o.server; outbox = o.outbox || []; S.key = o.key || null; } catch {}
 const hashKey = (location.hash.match(/[#&]k=([\w-]{20,})/) || [])[1];
@@ -482,6 +487,85 @@ function renderHistory() {
     : `<p class="empty">Nothing logged yet. Tap a course on Today, then tap how long you studied.</p>`}</div></section>`;
 }
 
+/* ---------- Health: ticks and weigh-ins are saved as topic keys (health:meal|buy|workout|weight:...) ---------- */
+// ponytail: one Sheet row per tick (~55 a week); prune old health:* rows if the topics tab ever gets slow.
+const sundayOf = k => { const d = pday(k); d.setDate(d.getDate() - d.getDay()); return dkey(d); };
+const mealsOn = k => HEALTH.meals.filter(m => S.topics[`health:meal:${k}:${m.id}`]).length;
+function mealStreak() {
+  let n = 0; const d = new Date(), full = k => mealsOn(k) === HEALTH.meals.length;
+  if (!full(dkey(d))) d.setDate(d.getDate() - 1);
+  while (full(dkey(d))) { n++; d.setDate(d.getDate() - 1); }
+  return n;
+}
+const weighIns = () => Object.keys(S.topics).filter(k => k.startsWith('health:weight:'))
+  .map(k => { const [, , date, kg] = k.split(':'); return { k, date, kg: +kg }; })
+  .filter(w => w.kg > 0).sort((a, b) => a.date.localeCompare(b.date));
+const kgStr = n => (Math.round(n * 10) / 10).toFixed(1);
+function saveWeight() {
+  const kg = Math.round(parseFloat(String(S.wIn).replace(',', '.')) * 10) / 10;
+  if (!(kg >= 30 && kg <= 200)) { toast('Type your weight in kg, like 56.4'); return; }
+  const t = today();
+  for (const w of weighIns()) if (w.date === t) outbox.push({ op:'topic', key: w.k, on: false }); // one weigh-in per day
+  S.wIn = ''; haptic(); queue({ op:'topic', key: `health:weight:${t}:${kg}`, on: true });
+  toast(`Saved ${kgStr(kg)} kg`);
+}
+const tick = (key, on, title, meta) => `<button class="topic ${on ? 'on' : ''}" data-topic="${esc(key)}" role="checkbox" aria-checked="${on}">
+  <span class="box">${CHECK}</span><span class="stack"><span class="tt">${esc(title)}</span>${meta ? `<span class="l2">${esc(meta)}</span>` : ''}</span></button>`;
+
+function renderHealth() {
+  const H = HEALTH;
+  if (!H) return `<p class="banner">No health plan yet. It lives in the plan in your Google Sheet.</p>`;
+  const t = today(), wk = sundayOf(t), done = mealsOn(t), sk = mealStreak();
+  const ws = weighIns(), now = ws.length ? ws[ws.length - 1].kg : H.start;
+  const pct = Math.max(0, Math.min(100, (now - H.start) / (H.goal - H.start) * 100));
+  const rows = ws.map((w, i) => ({ ...w, ch: w.kg - (i ? ws[i - 1].kg : H.start), gap: i ? dayDiff(ws[i - 1].date, w.date) : 0 }));
+  const lastW = rows[rows.length - 1];
+  const slow = lastW && lastW.gap >= 5 && lastW.ch / lastW.gap * 7 < 0.25;
+  const wEnd = dkey(new Date(pday(wk).getFullYear(), pday(wk).getMonth(), pday(wk).getDate() + 6));
+  const wDays = Object.keys(S.topics).filter(k => k.startsWith('health:workout:') && k.slice(15) >= wk && k.slice(15) <= wEnd).length;
+  const todayW = ws.find(w => w.date === t);
+  const shopKey = (st, it) => `health:buy:${wk}:${slug(it.t).slice(0, 30)}`; // keys must stay under the Sheet's 80-char cut
+  const shopAll = H.shop.flatMap(st => st.items.map(it => shopKey(st, it)));
+  const shopDone = shopAll.filter(k => S.topics[k]).length;
+  return `
+  <section class="summary" aria-label="Eating today" style="--c:var(--green)">
+    <div class="stack"><span class="sub">Eaten today</span><span class="big">${done}/${H.meals.length}</span></div>
+    <div class="stack" style="text-align:right;align-items:flex-end">
+      <span class="sub">${sk ? `${sk}-day streak` : 'Eat all 5 to start a streak'}</span>
+      <span class="sub"><b style="color:var(--label)">${kgStr(now)} / ${H.goal} kg</b></span>
+      <div class="dots">${H.meals.map(m => `<span class="dot ${S.topics[`health:meal:${t}:${m.id}`] ? 'on' : ''}" title="${esc(m.t)}"></span>`).join('')}</div>
+    </div>
+  </section>
+
+  <section class="sec" aria-label="Meals" style="--c:var(--green)"><h2>Eat today</h2><div class="group">${
+    H.meals.map(m => tick(`health:meal:${t}:${m.id}`, !!S.topics[`health:meal:${t}:${m.id}`], m.t, `${m.what} · ~${m.kcal} kcal`)).join('')}</div>
+    <p class="foot">Tap each one when you've eaten it. About ${H.meals.reduce((a, m) => a + m.kcal, 0).toLocaleString()} kcal a day.</p></section>
+
+  ${t >= H.workoutsFrom ? `<section class="sec" style="--c:var(--accent)"><h2>Workout · ${wDays} of 3 this week</h2><div class="group">${
+    tick(`health:workout:${t}`, !!S.topics[`health:workout:${t}`], 'Workout done today', 'Full body + 10 to 15 min forearms')}</div></section>` : ''}
+
+  <section class="sec" aria-label="Weight" style="--c:var(--green)"><h2>Weight</h2><div class="group">
+    <div class="irow"><div class="grow" style="display:flex;flex-direction:column;gap:6px">
+      <div style="display:flex;justify-content:space-between;gap:8px"><span class="l1">${kgStr(now)} kg now</span><span class="l2">goal ${H.goal} kg · started ${H.start} kg</span></div>
+      <div class="bar"><i style="width:${pct}%"></i></div>
+      ${slow ? `<span class="l2 warn">Under 0.25 kg gained this week. Eat more this week.</span>` : ''}</div></div>
+    ${rows.slice(-4).reverse().map(w => `<div class="irow"><div class="grow"><div class="l1">${kgStr(w.kg)} kg</div>
+      <div class="l2">${esc(whenStr(w.date).split(' · ')[0])}</div></div><span class="l2">${w.ch >= 0 ? '+' : '−'}${kgStr(Math.abs(w.ch))} kg</span></div>`).join('')}
+  </div>
+    <div class="custom"><input class="note" id="weight-in" inputmode="decimal" placeholder="${todayW ? `Today: ${kgStr(todayW.kg)} kg` : 'Weight in kg'}" value="${esc(S.wIn)}" autocomplete="off" style="grid-column:1 / 3;background:var(--fill2);min-height:36px;padding:6px 12px">
+      <button class="logbtn" data-weigh="1" style="--c:var(--green)">Save</button></div>
+    <p class="foot">Sunday morning, before you eat and before you shop. Same scale each time.</p></section>
+
+  <section class="sec" aria-label="Groceries" style="--c:var(--green)"><h2>Groceries · ${shopDone} of ${shopAll.length}</h2>
+    ${H.shop.map(st => `<div class="group">
+      <div class="irow"><span class="l2" style="font-weight:600;text-transform:uppercase;letter-spacing:.3px">${esc(st.store)}</span></div>
+      ${st.items.map(it => tick(shopKey(st, it), !!S.topics[shopKey(st, it)], it.t, it.q)).join('')}</div>`).join('')}
+    <p class="foot">Halal meat only. The list clears itself every Sunday.</p></section>
+
+  <section class="sec" aria-label="Sunday cook"><h2>Sunday cook · about 1½ hours</h2><div class="group">
+    <ol class="steps">${H.cook.map(s => `<li>${esc(s)}</li>`).join('')}</ol></div></section>`;
+}
+
 function renderSheet() {
   const c = byId[S.open]; if (!c) return;
   const s = stats(c), t = today();
@@ -548,10 +632,10 @@ function render() {
   const ready = S.key && COURSES.length;
   $('#seg').hidden = !ready;
   $('#banner').innerHTML = ready && S.sync === 'badkey' ? `<p class="banner">${esc(S.keyError)}</p>` : '';
-  $('#title').textContent = !ready ? 'Never Zero' : S.view === 'today' ? 'Never Zero' : 'Progress';
+  $('#title').textContent = !ready ? 'Never Zero' : { today:'Never Zero', history:'Progress', health:'Health' }[S.view];
   $('#view').innerHTML = !S.key || (S.sync === 'badkey' && !COURSES.length) ? renderSetup()
     : !COURSES.length ? `<p class="banner">${S.sync === 'offline' ? 'Can’t reach your saved hours. Check your connection.' : 'Loading your plan…'}</p>`
-    : S.view === 'today' ? renderToday() : renderHistory();
+    : S.view === 'today' ? renderToday() : S.view === 'health' ? renderHealth() : renderHistory();
   requestAnimationFrame(() => requestAnimationFrame(() =>
     document.querySelectorAll('.ring .val').forEach(el => el.style.strokeDashoffset = el.dataset.to)));
   if (S.open && !(document.activeElement && document.activeElement.closest && document.activeElement.closest('#sheet-body input'))) renderSheet();
@@ -612,6 +696,7 @@ document.addEventListener('click', e => {
     const v = ($('#key-in').value || '').trim().replace(/^.*[#&]k=/, '');
     if (!/^[\w-]{20,}$/.test(v)) { S.keyError = 'That doesn’t look like the key. It’s about 32 letters and numbers.'; render(); return; }
     S.key = v; S.keyError = ''; S.sync = 'loading'; persist(); render(); sync(); return; }
+  if (e.target.closest('[data-weigh]')) { saveWeight(); return; }
   const del = e.target.closest('[data-del]'); if (del) { delEntry(del.dataset.del); return; }
   if (e.target.closest('[data-copy]')) {
     const c = byId[S.open];
@@ -626,7 +711,7 @@ document.addEventListener('click', e => {
     if (v && !/^https:\/\/notebook(lm)?\.google\.com\//.test(v)) { toast('That isn’t a Gemini Notebook link.'); return; }
     $('#link-in').blur(); queue({ op:'link', c: S.open, url: v }); toast(v ? 'Notebook linked' : 'Link removed'); return; }
 });
-document.addEventListener('input', e => { if (e.target.id === 'note') S.note = e.target.value; });
+document.addEventListener('input', e => { if (e.target.id === 'note') S.note = e.target.value; if (e.target.id === 'weight-in') S.wIn = e.target.value; });
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && S.open) closeSheet(); });
 $('#sheet-done').addEventListener('click', closeSheet);
 $('#scrim').addEventListener('click', closeSheet);
@@ -663,14 +748,14 @@ function bindSwipe(row) {
 }
 
 /* Boot */
-try { const v = localStorage.getItem(LS + '-view'); if (v === 'history') { S.view = 'history'; $('#seg').dataset.v = 'history';
-  document.querySelectorAll('#seg button').forEach(b => b.setAttribute('aria-selected', String(b.dataset.v === 'history'))); } } catch {}
+try { const v = localStorage.getItem(LS + '-view'); if (v === 'history' || v === 'health') { S.view = v; $('#seg').dataset.v = v;
+  document.querySelectorAll('#seg button').forEach(b => b.setAttribute('aria-selected', String(b.dataset.v === v))); } } catch {}
 render();
 rebuild(); render(); sync();
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).catch(() => {});
 // Home-screen apps on iPhone resume instead of reloading. When the app comes back, check for a newer
 // version and reload into it (not while a course sheet is open). Bump VERSION on every change.
-const VERSION = '2026-12-09b';
+const VERSION = '2026-12-09c';
 async function checkUpdate() {
   try {
     const t = await (await fetch('index.html?fresh=' + Date.now(), { cache: 'no-store' })).text();
