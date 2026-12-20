@@ -1,0 +1,12 @@
+name = "never-zero"
+main = "src/index.js"
+compatibility_date = "2026-12-19"
+
+# Set the real id in Task 4 (not secret). Local dev (--local) ignores it.
+[[d1_databases]]
+binding = "DB"
+database_name = "never-zero"
+database_id = "bd2dce51-bdc0-41c1-87c4-6e0b97501008"
+
+[triggers]
+crons = ["* * * * *"]
