@@ -310,7 +310,7 @@ The tab matches the old Health tab (old `index.html` lines 490–571 show the be
 
 The editor in Settings covers meals (title, what, kcal), grocery items (store, title, qty), cook sections (title + steps textarea, one per line), start kg, goal kg, shop day and health start date.
 
-- [ ] **Step 1: Draft the plan.** Write `seed/health-draft.md`: 5 meals, about 3,000 kcal a day, using only the items in `seed/grocery-list.md` (e.g. PB and jam toast with a banana and milk, a chicken burger with cheese and salad, an apple with peanut butter, fettuccine with tomato sauce, mushrooms, garlic and ginger and a beef patty, a milk–banana–peanut butter shake). Add cook steps written for a beginner, with food-safety reasons like the old plan. The grocery list goes in as Ahmed wrote it: stores "Every week", "Pantry", "Sometimes".
+- [ ] **Step 1: Draft the plan.** Write `seed/health-draft.md`: 5 meals a day, using only the items in `seed/grocery-list.md` (e.g. PB and jam toast with a banana and milk, a chicken burger with cheese and salad, an apple with peanut butter, fettuccine with tomato sauce, mushrooms, garlic and ginger and a beef patty, a milk–banana–peanut butter shake). Add cook steps written for a beginner, with food-safety reasons like the old plan. The grocery list goes in as Ahmed wrote it: stores "Every week", "Pantry", "Sometimes".
 - [ ] **Step 2 (Ahmed):** Ahmed reviews `seed/health-draft.md`. Apply his changes. Do not seed before his OK.
 - [ ] **Step 3:** Write `seed/seed.sql` from the approved draft plus any `health:weight:*` rows from the old Sheet's `topics` tab (read with the Google Sheets connector). Apply it with `npx wrangler d1 execute never-zero --remote --file seed/seed.sql`.
 - [ ] **Step 4:** Implement `health.js` and the editor.

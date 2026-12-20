@@ -162,7 +162,7 @@ From the old Google Sheet, bring over only:
 
 Keep the weight targets, shop day and start date. Do not bring over the old grocery list, meals or cook steps. They were built around food Ahmed doesn't buy (oats, rice, chicken thighs, honey).
 
-**New health plan seed.** The grocery list is Ahmed's own list in `seed/grocery-list.md`, grouped as Every week, Pantry and Sometimes. He buys mainly this and nothing extra, so the meals (still 5 a day, about 3,000 kcal, for bulking) and the cook steps are redrafted by Claude using only those ingredients. Ahmed reviews the draft before it is seeded, and after that he edits it in the app.
+**New health plan seed.** The grocery list is Ahmed's own list in `seed/grocery-list.md`, grouped as Every week, Pantry and Sometimes. He buys mainly this and nothing extra, so the meals (still 5 a day) and the cook steps are redrafted by Claude using only those ingredients. Ahmed reviews the draft before it is seeded, and after that he edits it in the app.
 
 All of this goes in as a one-off seed SQL file in the gitignored `seed/` folder (private data). Fall courses and the 3 study entries stay behind.
 
