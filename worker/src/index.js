@@ -1,5 +1,5 @@
 // HTTP entry point: CORS, key check and routes. The scheduled hook sends the reminders that are due this minute.
-import { loadState, applyOps, exportAll } from './db.js';
+import { loadState, applyOps, exportAll, pruneSent } from './db.js';
 import { torontoNow, withinWindow, addDays } from '../../web/js/rules.js';
 import { prayerTimes } from './prayer.js';
 import { dueReminders, overBudget } from './cron.js';
@@ -203,6 +203,12 @@ export default {
       await runBackupIfDue(env, Date.now());
     } catch (err) {
       console.error('backup_failed', err);
+    }
+    // Cron runs every minute, so the 03:30 window runs this up to 5 times a day; the DELETE is cheap and idempotent.
+    try {
+      if (withinWindow(torontoNow(Date.now()).time, '03:30')) await pruneSent(env.DB, Date.now());
+    } catch (err) {
+      console.error('prune_sent_failed', err);
     }
   },
 };

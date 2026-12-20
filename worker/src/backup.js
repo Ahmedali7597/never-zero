@@ -5,9 +5,11 @@ const API = 'https://api.github.com/repos/Ahmedali7597/never-zero-backup/content
 const enc = new TextEncoder();
 
 function base64(bytes) {
-  // Built byte by byte: spreading a large array into fromCharCode can overflow the stack.
+  // 32 KB chunks: one char per byte is slow, and one apply() over the whole array can overflow the stack.
   let bin = '';
-  for (const b of bytes) bin += String.fromCharCode(b);
+  for (let i = 0; i < bytes.length; i += 0x8000) {
+    bin += String.fromCharCode.apply(null, bytes.subarray(i, i + 0x8000));
+  }
   return btoa(bin);
 }
 

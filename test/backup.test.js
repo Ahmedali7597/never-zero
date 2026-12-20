@@ -121,3 +121,14 @@ test('every GitHub call sends the User-Agent and API version headers', async () 
     assert.equal(c.headers.Authorization, 'Bearer ghp_test');
   }
 });
+
+test('an export bigger than one 32 KB chunk still decodes back exactly', async () => {
+  const note = 'x'.repeat(100000) + 'café';
+  const tables = { activities: [{ id: 'big', name: 'Big', note }] };
+  const db = fakeDb(tables);
+  const { calls, fetchImpl } = fakeGitHub((url, init) => (init.method === 'PUT' ? json({}, 201) : json({}, 404)));
+  await weeklyBackup(env(db), DATE, fetchImpl);
+  const bytes = Uint8Array.from(atob(JSON.parse(put(calls).body).content), (c) => c.charCodeAt(0));
+  const exported = JSON.parse(new TextDecoder().decode(bytes));
+  assert.equal(exported.tables.activities[0].note, note);
+});

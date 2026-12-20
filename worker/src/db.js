@@ -89,9 +89,10 @@ function toStatement(db, op) {
 }
 
 // Column names come from the validated row, which only has whitelisted keys.
+// A put means the deadline exists, so it also undoes a soft delete (the Undo toast).
 function putStatement(db, table, row) {
   const pk = TABLES[table].pk;
-  const data = table === 'deadlines' ? { ...row, cal_dirty: 1 } : row;
+  const data = table === 'deadlines' ? { ...row, cal_dirty: 1, deleted: 0 } : row;
   const cols = Object.keys(data);
   let sql = `INSERT INTO ${table} (${cols.join(', ')}) VALUES (${cols.map(() => '?').join(', ')})`;
   const set = cols.filter((c) => c !== pk).map((c) => `${c} = excluded.${c}`);
@@ -108,6 +109,11 @@ function delStatement(db, table, id) {
     return db.prepare('UPDATE deadlines SET deleted = 1, cal_dirty = 1 WHERE id = ?').bind(id);
   }
   return db.prepare(`DELETE FROM ${table} WHERE ${TABLES[table].pk} = ?`).bind(id);
+}
+
+// Reminder keys only matter for the day they were sent, so 30 days of them is plenty.
+export function pruneSent(db, nowMs) {
+  return db.prepare('DELETE FROM sent WHERE at_ms < ?').bind(nowMs - 30 * 864e5).run();
 }
 
 export async function exportAll(db) {
