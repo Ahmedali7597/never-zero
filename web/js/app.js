@@ -144,9 +144,16 @@ largeTitle(scroll, $('title'));
 onChange(requestRender);
 document.addEventListener('sheetchanged', requestRender);
 startSync();
-document.addEventListener('visibilitychange', () => { if (!document.hidden) checkForUpdate(); });
+// On resume the date may have rolled over while the page was hidden, so re-render before any tap.
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState !== 'visible') return;
+  requestRender();
+  checkForUpdate();
+});
 // Roll to the new day when the app is left open past midnight.
 setInterval(() => { if (torontoNow(Number(localStorage.nz2_now) || Date.now()).date !== lastDate) requestRender(); }, 60000);
+// The old app's storage held a copy of the key and its Apps Script URL. The new app never reads it.
+localStorage.removeItem('never-zero-v2');
 render();
 checkForUpdate();
 
