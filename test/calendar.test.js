@@ -18,26 +18,31 @@ async function makeServiceAccount() {
 }
 const GOOGLE_SA = await makeServiceAccount();
 
-// Tiny fake D1: serves dirty rows and applies the three statements calendar.js runs.
+// Tiny fake D1: serves dirty rows and applies the statements calendar.js runs.
+// all() returns copies, like a real read. `onWrite` runs before each write, so a test can edit or claim a row mid-sync.
 // Rows carry their activity code directly, since the fake ignores the JOIN.
-function fakeDb(rows) {
+function fakeDb(rows, onWrite = () => {}) {
   return {
     prepare(sql) {
       let args = [];
       const stmt = {
         bind(...a) { args = a; return stmt; },
         async all() {
-          return { results: [...rows.values()].filter((r) => r.cal_dirty === 1) };
+          return { results: [...rows.values()].filter((r) => r.cal_dirty === 1).map((r) => ({ ...r })) };
         },
         async run() {
           if (sql.startsWith('UPDATE deadlines SET cal_event_id')) {
-            const r = rows.get(args[1]);
-            r.cal_event_id = args[0];
-            r.cal_dirty = 0;
-          } else if (sql.startsWith('DELETE FROM deadlines')) {
-            rows.delete(args[0]);
+            const [eventId, title, dueAt, kind, done, id, expected] = args;
+            onWrite(rows);
+            const r = rows.get(id);
+            if (!r || (r.cal_event_id ?? null) !== (expected ?? null)) return { meta: { changes: 0 } };
+            const same = r.title === title && r.due_at === dueAt && r.kind === kind && r.done === done && r.deleted === 0;
+            r.cal_event_id = eventId;
+            r.cal_dirty = same ? 0 : 1;
+            return { meta: { changes: 1 } };
           }
-          return {};
+          if (sql.startsWith('DELETE FROM deadlines')) rows.delete(args[0]);
+          return { meta: { changes: 1 } };
         },
       };
       return stmt;
@@ -134,6 +139,28 @@ test('a 500 leaves cal_dirty=1 for the next run', async () => {
   await syncDirtyDeadlines(env(fakeDb(rows)), 5, fetchImpl);
   assert.equal(rows.get('d1').cal_dirty, 1);
   assert.equal(rows.get('d1').cal_event_id, null);
+});
+
+test('a row edited between the read and the write stays dirty, with the new event id stored', async () => {
+  const rows = new Map([['d1', { id: 'd1', title: 'Essay', code: 'CS101', kind: 'assignment', due_at: '2026-12-22T23:59', done: 0, deleted: 0, cal_event_id: null, cal_dirty: 1 }]]);
+  const { fetchImpl } = fakeGoogle(() => json({ id: 'evt1' }));
+  // The edit lands after the POST, just before the write that would clear cal_dirty.
+  const onWrite = (store) => { store.get('d1').title = 'Essay v2'; };
+  await syncDirtyDeadlines(env(fakeDb(rows, onWrite)), 5, fetchImpl);
+  assert.equal(rows.get('d1').cal_event_id, 'evt1');
+  assert.equal(rows.get('d1').cal_dirty, 1);
+});
+
+test('an insert that loses the race deletes the event it just created', async () => {
+  const rows = new Map([['d1', { id: 'd1', title: 'Essay', code: 'CS101', kind: 'assignment', due_at: '2026-12-22T23:59', done: 0, deleted: 0, cal_event_id: null, cal_dirty: 1 }]]);
+  const { calls, fetchImpl } = fakeGoogle((url, init) => (init.method === 'POST' ? json({ id: 'evt-new' }) : new Response(null, { status: 204 })));
+  // Another run stores its event id while our POST is in flight.
+  const onWrite = (store) => { store.get('d1').cal_event_id = 'other'; };
+  await syncDirtyDeadlines(env(fakeDb(rows, onWrite)), 5, fetchImpl);
+  const del = calendarCalls(calls).find((c) => c.method === 'DELETE');
+  assert.ok(del, 'expected a DELETE for the orphaned event');
+  assert.ok(del.url.endsWith('/events/evt-new'));
+  assert.equal(rows.get('d1').cal_event_id, 'other');
 });
 
 test('missing secrets means no fetch at all', async () => {

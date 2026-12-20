@@ -77,9 +77,16 @@ function calendarCall(env, token, method, eventId, body, fetchImpl) {
   });
 }
 
-const markClean = (db, id, eventId) => db.prepare(
-  'UPDATE deadlines SET cal_event_id = ?, cal_dirty = 0 WHERE id = ?',
-).bind(eventId, id).run();
+// Stores the event id only if the row still holds `expectedId` (the one we read), so a second run cannot
+// overwrite it. cal_dirty clears only if the row still matches what we synced; an edit made mid-sync keeps it dirty.
+// Returns the rows changed: 0 means the write lost the race.
+async function storeEvent(db, d, eventId, expectedId) {
+  const res = await db.prepare(
+    `UPDATE deadlines SET cal_event_id = ?, cal_dirty = CASE WHEN title IS ? AND due_at IS ? AND kind IS ? AND done IS ? AND deleted = 0 THEN 0 ELSE 1 END
+     WHERE id = ? AND cal_event_id IS ?`,
+  ).bind(eventId, d.title, d.due_at, d.kind, d.done, d.id, expectedId).run();
+  return res.meta.changes;
+}
 
 // Throws on any failure so the row stays dirty for the next run.
 async function syncRow(env, db, token, d, fetchImpl) {
@@ -94,7 +101,7 @@ async function syncRow(env, db, token, d, fetchImpl) {
   if (d.cal_event_id) {
     const res = await calendarCall(env, token, 'PATCH', d.cal_event_id, eventFor(d), fetchImpl);
     if (res.ok) {
-      await markClean(db, d.id, d.cal_event_id);
+      await storeEvent(db, d, d.cal_event_id, d.cal_event_id);
       return;
     }
     // 404 or 410: the event was deleted in Google by hand, so insert it again below.
@@ -103,7 +110,15 @@ async function syncRow(env, db, token, d, fetchImpl) {
   const res = await calendarCall(env, token, 'POST', null, eventFor(d), fetchImpl);
   if (!res.ok) throw new Error(`calendar_${res.status}`);
   const { id } = await res.json();
-  await markClean(db, d.id, id);
+  if ((await storeEvent(db, d, id, d.cal_event_id)) === 0) {
+    // Another run stored its event first. Remove ours so there is no duplicate; a failed delete is only logged.
+    try {
+      const del = await calendarCall(env, token, 'DELETE', id, null, fetchImpl);
+      if (!del.ok && del.status !== 404 && del.status !== 410) console.error('calendar_orphan_delete_failed', del.status);
+    } catch (err) {
+      console.error('calendar_orphan_delete_failed', err.message);
+    }
+  }
 }
 
 // Syncs up to `limit` dirty deadlines. Never throws: a calendar failure is logged and the rows retry next run.
