@@ -5,7 +5,7 @@ import { newId, validateOp } from './ops.js';
 import { closeSheet, esc, openSheet, swipeToDelete, toast } from './ui.js';
 import { safeColor } from './logsheet.js';
 import { parseKg } from './health.js';
-import { clock12, torontoNow } from './rules.js';
+import { addDays, clock12, torontoNow } from './rules.js';
 import {
   colourField, dateField, numberField, pickColour, readFields, selectField, setError, textField, timeField, weekdayField, WEEKDAYS,
 } from './forms.js';
@@ -168,7 +168,10 @@ function healthPage(state) {
 
 function backupPage(state) {
   const b = state.backup || {};
-  const note = b.last_error ? `Last weekly backup failed: ${show(b.last_error)}`
+  // Weekly runs on Sundays, so a last good backup more than 8 days back means the job has stopped.
+  const overdue = b.last_ok && b.last_ok < addDays(torontoNow(Date.now()).date, -8);
+  const note = overdue ? `Weekly backup is overdue. Last one: ${show(b.last_ok)}.`
+    : b.last_error ? `Last weekly backup failed: ${show(b.last_error)}`
     : b.last_ok ? `Last weekly backup: ${show(b.last_ok)}` : 'No weekly backup yet.';
   return back('root', 'Settings') + group(actRow('backup', 'Download backup')) + `<section class="sec"><p class="foot">${esc(note)}</p></section>`;
 }
@@ -257,6 +260,11 @@ function saveSetting(el) {
   const raw = el.value.trim();
   if (!raw) { setError(box, key, 'Enter a value'); return; }
   const value = el.type === 'number' ? clamp(raw, 0) : raw;
+  if (key === 'term_start' || key === 'term_end') {
+    const start = key === 'term_start' ? value : box.querySelector('[data-f="term_start"]').value;
+    const end = key === 'term_end' ? value : box.querySelector('[data-f="term_end"]').value;
+    if (start && end && end < start) { setError(box, 'term_end', 'Ends is before the start'); return; }
+  }
   if (!queue({ op: 'setting', key, value })) setError(box, key, 'Enter a valid value');
 }
 
@@ -512,7 +520,10 @@ const ACTIONS = {
   'add-section': () => openHealthSheet('cook_sections'),
   notify: () => turnOnNotifications(),
   backup: () => downloadBackup(),
-  key: () => setKey(''),
+  key: () => {
+    if (!confirm('Remove the key from this device? You will need to paste it again.')) return;
+    setKey('');
+  },
 };
 
 const FORM_OF = { 'add-class': '[data-add="class"]', 'add-break': '[data-add="break"]' };
