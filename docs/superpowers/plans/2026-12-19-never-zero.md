@@ -368,7 +368,7 @@ The editor in Settings covers meals (title, what, kcal), grocery items (store, t
   - Event: summary `"<code> <title>"`, prefixed `"Exam: "` for exams and `"Done: "` when done. Time zone `America/Toronto`. Exams run from `due_at` for 2 h. Assignments end at `due_at` and start 30 min before. Calendar id from secret `GOOGLE_CALENDAR_ID`.
 
 - [ ] **Step 1 (Ahmed, guided):** Claude walks him through it with exact clicks:
-  1. Create a Google Cloud project "never-zero" on ahmedali.mohamed7597 and enable the Google Calendar API.
+  1. Create a Google Cloud project "never-zero" in Ahmed's Google account and enable the Google Calendar API.
   2. Create service account "never-zero-calendar" and download its JSON key into `seed/`.
   3. Create the calendar "Never Zero" and share it with the service account email ("Make changes to events").
   4. Copy the calendar id.
@@ -405,7 +405,7 @@ The editor in Settings covers meals (title, what, kcal), grocery items (store, t
 
 Each step is confirmed with Ahmed right before it runs.
 
-- [ ] **Step 1:** Export each tab of Sheet `1p6OhQ4TS0ySR6CP94HIbdI611j4Wml38iIjjoFXGwk4` (log, topics, links, plan) to CSV in `Downloads\Backups\Never Zero old\`.
+- [ ] **Step 1:** Export each tab of the old Google Sheet (log, topics, links, plan) to CSV in `Downloads\Backups\Never Zero old\`.
 - [ ] **Step 2:** `gh auth refresh -s delete_repo` (Ahmed approves in the browser), then `gh repo delete Ahmedali7597/never-zero-old --yes`.
 - [ ] **Step 3:** Delete the "Never Zero API" Apps Script project at script.google.com (authuser=2) and move the "Never Zero" Sheet to the Drive trash. Use Claude in Chrome, or Ahmed does it if the browser refuses.
 - [ ] **Step 4:** Delete `Downloads\School\College\never-zero` (keep `Never Zero icon.png`). Log the deletion in `Downloads\Backups\PC Reset\moves-log.csv`.

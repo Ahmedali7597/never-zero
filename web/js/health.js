@@ -103,7 +103,7 @@ function grocerySection(state, now) {
     + list.map((it) => tickRow(`buy:${it.id}`, shopDate, ticked(state, `buy:${it.id}`, shopDate), it.title, it.qty || '')).join('')
     + '</div>').join('');
   return `<section class="sec" aria-label="Groceries"><h2>Groceries · ${done} of ${items.length}</h2>${groups}
-    <p class="foot">Halal meat only. The list clears itself every ${DAYS[s.shop_day ?? 0]}.</p></section>`;
+    <p class="foot">The list clears itself every ${DAYS[s.shop_day ?? 0]}.</p></section>`;
 }
 
 function cookSections(state) {

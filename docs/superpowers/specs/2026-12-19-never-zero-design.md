@@ -98,7 +98,7 @@ Each reminder is sent at most once (dedupe table keyed by type and date). Expire
 
 ### Google Calendar sync (app to calendar only)
 
-- A calendar named "Never Zero" on ahmedali.mohamed7597, shared with a Google service account ("Make changes to events").
+- A calendar named "Never Zero" in Ahmed's Google account, shared with a Google service account ("Make changes to events").
 - Creating, editing, finishing or deleting a deadline creates, updates or deletes its event. The event id is stored on the deadline.
 - If a calendar call fails, the deadline is marked as needing sync and the cron retries it, so it heals on its own.
 - One-time setup (Ahmed, guided with exact clicks): Google Cloud project, Calendar API on, service account, JSON key, share the calendar.
@@ -155,7 +155,7 @@ The old app's look (rings, pills, toast, sheet) is a good base. The builder may 
 
 ## Data migration
 
-From the old Google Sheet (`1p6OhQ4TS0ySR6CP94HIbdI611j4Wml38iIjjoFXGwk4`), bring over only:
+From the old Google Sheet, bring over only:
 
 - the health plan in `plan!A2` → `health`: meals, shop list, cook sections, shop day Saturday, from 2026-12-19
 - any `health:weight:*` rows in the `topics` tab
