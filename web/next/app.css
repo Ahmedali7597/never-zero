@@ -1,0 +1,23 @@
+/* Preview-only pieces. Framework7 supplies the kit look; these are the app's own bits. */
+.tabbar .tab-link svg {
+  width: 26px;
+  height: 26px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.tabbar .tab-link { min-height: 44px; }
+.nz-banner {
+  margin: 8px 16px 0;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: var(--f7-list-bg-color);
+  color: var(--f7-list-item-subtitle-text-color, inherit);
+  font-size: 15px;
+}
+.nz-banner.warn { color: var(--f7-theme-color); }
+.nz-empty { text-align: center; color: var(--f7-list-item-subtitle-text-color, inherit); padding: 32px 16px; }
+
+input, textarea, select { font-size: 16px; } /* iOS zooms into smaller text */

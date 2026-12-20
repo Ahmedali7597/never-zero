@@ -20,7 +20,8 @@ self.addEventListener('install', (e) => {
 self.addEventListener('activate', (e) => {
   e.waitUntil(
     caches.keys()
-      .then((keys) => Promise.all(keys.filter((k) => k !== CACHE).map((k) => caches.delete(k))))
+      // Keeps the Framework7 preview's caches (web/next/sw.js uses the nz2-next- prefix).
+      .then((keys) => Promise.all(keys.filter((k) => k !== CACHE && !k.startsWith('nz2-next-')).map((k) => caches.delete(k))))
       .then(() => self.clients.claim()),
   );
 });

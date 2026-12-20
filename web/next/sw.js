@@ -1,0 +1,55 @@
+// Service worker for the Framework7 preview (scope /never-zero/next/). Its caches are named nz2-next-*
+// so the live app's worker (web/sw.js) and this one never delete each other's caches.
+const CACHE = 'nz2-next-v1';
+// Paths are relative to this file. Shared modules are listed here so the preview opens offline.
+const SHELL = [
+  './', 'index.html', 'app.css', 'manifest.webmanifest',
+  'vendor/framework7/framework7-bundle.min.js', 'vendor/framework7/framework7-bundle.min.css',
+  'js/app.js', 'js/kit.js',
+  '../js/api.js', '../js/ops.js', '../js/rules.js',
+  '../icon-180.png', '../icon-512.png',
+];
+// ponytail: a fixed 3 s; a slower-than-that network falls back to the saved copy, and the network reply still refreshes it.
+const NETWORK_WAIT_MS = 3000;
+
+self.addEventListener('install', (e) => {
+  e.waitUntil(caches.open(CACHE).then((c) => Promise.all(SHELL.map((u) => c.add(u).catch(() => {})))));
+  self.skipWaiting();
+});
+
+self.addEventListener('activate', (e) => {
+  e.waitUntil(
+    caches.keys()
+      .then((keys) => Promise.all(keys.filter((k) => k !== CACHE && k.startsWith('nz2-next-')).map((k) => caches.delete(k))))
+      .then(() => self.clients.claim()),
+  );
+});
+
+// Network first for same-origin GETs, same as web/sw.js.
+self.addEventListener('fetch', (e) => {
+  const url = new URL(e.request.url);
+  if (e.request.method !== 'GET' || url.origin !== self.location.origin) return;
+  e.respondWith(networkFirst(e.request, url));
+});
+
+async function networkFirst(request, url) {
+  const cache = await caches.open(CACHE);
+  // Still runs after a timeout, so a late reply refreshes the cache.
+  const net = fetch(request, { cache: 'no-store' }).then((res) => {
+    if (res.ok && !url.searchParams.has('fresh')) cache.put(request, res.clone());
+    return res;
+  });
+  const slow = new Promise((_, reject) => setTimeout(() => reject(new Error('slow')), NETWORK_WAIT_MS));
+  try {
+    return await Promise.race([net, slow]);
+  } catch {
+    const saved = await cache.match(request, { ignoreSearch: true });
+    if (saved) return saved;
+    if (request.mode === 'navigate') {
+      const shell = await cache.match('index.html');
+      if (shell) return shell;
+    }
+    // Nothing saved: wait for the network, however slow, rather than fail.
+    return net;
+  }
+}
