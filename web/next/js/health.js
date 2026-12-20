@@ -132,7 +132,7 @@ export function render(state, now) {
 function toggle(el) {
   const state = getState();
   if (!state) return;
-  const now = torontoNow(Date.now());
+  const now = torontoNow(Number(localStorage.nz2_now) || Date.now());
   const key = el.dataset.tick;
   const date = key.startsWith('buy:') ? shopWeek(now.date, state.settings.shop_day ?? 0) : now.date;
   queue({ op: 'tick', key, date, on: !ticked(state, key, date) });
@@ -141,7 +141,7 @@ function toggle(el) {
 function saveWeight(root, raw) {
   const kg = parseKg(raw);
   const err = root.querySelector('[data-err="weight"]');
-  const date = torontoNow(Date.now()).date;
+  const date = torontoNow(Number(localStorage.nz2_now) || Date.now()).date;
   if (kg === null || !queue({ op: 'put', table: 'weighins', row: { date, kg } })) {
     err.textContent = 'Type your weight in kg, 30 to 200, like 70.4';
     err.hidden = false;
