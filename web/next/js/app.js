@@ -84,7 +84,7 @@ function renderTab(name) {
 
 document.querySelectorAll('.tab-link').forEach((a) => {
   a.addEventListener('click', () => {
-    tab = a.dataset.tab;
+    tab = a.dataset.nzTab;
     localStorage.setItem(TAB_KEY, tab);
     renderTab(tab);
   });
