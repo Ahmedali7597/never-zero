@@ -1,5 +1,5 @@
 // Today tab: timer banner, summary, prayers, courses, projects, habits and deadlines.
-import { COURSE_MIN, dayTotals, freeBalance, inTerm, last7, timerMinutes, weekCount } from './rules.js';
+import { clock12, COURSE_MIN, dayTotals, freeBalance, inTerm, last7, timerMinutes, weekCount } from './rules.js';
 import { getState, queue } from './api.js';
 import { esc, fmt, toast } from './ui.js';
 import { openLogSheet, safeColor, stopTimer } from './logsheet.js';
@@ -85,7 +85,7 @@ function prayers(state, now) {
   const next = PRAYERS.find(([k]) => times[k] > now.time)?.[0];
   const cells = PRAYERS.map(([k, label]) => {
     const on = ticked(state, `prayer:${k}`, now.date);
-    return `<button class="pray${k === next ? ' next' : ''}${on ? ' on' : ''}" type="button" data-tick="prayer:${k}" aria-pressed="${on}"><span>${label}</span><b>${esc(times[k] || '–')}</b></button>`;
+    return `<button class="pray${k === next ? ' next' : ''}${on ? ' on' : ''}" type="button" data-tick="prayer:${k}" aria-pressed="${on}"><span>${label}</span><b>${esc(clock12(times[k]) || '–')}</b></button>`;
   }).join('');
   return `<section class="sec"><h2>Prayer</h2><div class="group pgrid">${cells}</div></section>`;
 }
@@ -107,7 +107,7 @@ function courses(state, now) {
     const main = `<button class="row" type="button" data-open="${esc(a.id)}"><span class="rb"><span class="name">${esc(a.name)}</span><span class="meta">${parts.join(' · ') || 'Zero so far'}</span>${nextLine}${dots(state, now, a)}</span>${ring(t.total / COURSE_MIN, a)}</button>`;
     const classRows = todays
       .filter((c) => c.activity_id === a.id)
-      .map((c) => `<div class="row cls"><span class="meta">Class ${esc(c.start)}–${esc(c.end)}</span><label class="switch"><span class="meta">Skipped</span><input type="checkbox" data-skip="${esc(c.id)}"${skipped.has(c.id) ? ' checked' : ''}><span class="track"><span class="knob"></span></span></label></div>`)
+      .map((c) => `<div class="row cls"><span class="meta">Class ${esc(clock12(c.start))}–${esc(clock12(c.end))}</span><label class="switch"><span class="meta">Skipped</span><input type="checkbox" data-skip="${esc(c.id)}"${skipped.has(c.id) ? ' checked' : ''}><span class="track"><span class="knob"></span></span></label></div>`)
       .join('');
     return main + classRows;
   }).join('');

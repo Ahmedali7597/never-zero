@@ -5,7 +5,7 @@ import { newId, validateOp } from './ops.js';
 import { closeSheet, esc, openSheet, swipeToDelete, toast } from './ui.js';
 import { safeColor } from './logsheet.js';
 import { parseKg } from './health.js';
-import { torontoNow } from './rules.js';
+import { clock12, torontoNow } from './rules.js';
 import {
   colourField, dateField, numberField, pickColour, readFields, selectField, setError, textField, timeField, weekdayField, WEEKDAYS,
 } from './forms.js';
@@ -78,7 +78,7 @@ function classSection(state, a) {
   const times = state.class_times
     .filter((c) => c.activity_id === a.id)
     .sort((x, y) => x.weekday - y.weekday || x.start.localeCompare(y.start));
-  const rows = times.map((c) => `<div class="entry" data-swipe="class_times" data-id="${esc(c.id)}"><div class="ein row"><span class="name">${esc(WEEKDAYS[c.weekday - 1])} ${esc(c.start)}–${esc(c.end)}</span></div><button class="edel" type="button">Delete</button></div>`).join('');
+  const rows = times.map((c) => `<div class="entry" data-swipe="class_times" data-id="${esc(c.id)}"><div class="ein row"><span class="name">${esc(WEEKDAYS[c.weekday - 1])} ${esc(clock12(c.start))}–${esc(clock12(c.end))}</span></div><button class="edel" type="button">Delete</button></div>`).join('');
   const add = `<section class="sec"><div class="group" data-add="class">${weekdayField('weekday', 'Day', 1)}${timeField('start', 'Starts', '09:00')}${timeField('end', 'Ends', '11:00')}</div><button class="btn wide" type="button" data-act="add-class" data-id="${esc(a.id)}">Add class time</button></section>`;
   return section('Class times', rows || '<p class="empty">No class times yet.</p>') + add;
 }
@@ -87,7 +87,7 @@ function deadlineSection(state, a) {
   const list = state.deadlines
     .filter((d) => d.activity_id === a.id)
     .sort((x, y) => x.due_at.localeCompare(y.due_at));
-  const rows = list.map((d) => `<button class="row" type="button" data-dl="${esc(d.id)}"><span class="rb"><span class="name">${esc(d.title)}</span><span class="meta">${esc(KIND[d.kind] || d.kind)} · ${esc(d.due_at.replace('T', ' '))}${d.done ? ' · done' : ''}</span></span><span class="chev" aria-hidden="true">›</span></button>`).join('');
+  const rows = list.map((d) => `<button class="row" type="button" data-dl="${esc(d.id)}"><span class="rb"><span class="name">${esc(d.title)}</span><span class="meta">${esc(KIND[d.kind] || d.kind)} · ${esc(`${d.due_at.slice(0, 10)} ${clock12(d.due_at.slice(11, 16))}`)}${d.done ? ' · done' : ''}</span></span><span class="chev" aria-hidden="true">›</span></button>`).join('');
   const add = `<button class="row addrow" type="button" data-act="add-dl" data-id="${esc(a.id)}"><span class="name">Add deadline</span></button>`;
   return section('Deadlines', rows + add);
 }

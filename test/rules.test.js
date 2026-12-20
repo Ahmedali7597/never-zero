@@ -169,3 +169,12 @@ test('timerMinutes rounds and clamps to 1..720', () => {
   assert.equal(r.timerMinutes(0, 10000), 1);
   assert.equal(r.timerMinutes(0, 20 * 3600000), 720);
 });
+
+test('clock12 shows 12-hour times', () => {
+  assert.equal(r.clock12('00:05'), '12:05 AM');
+  assert.equal(r.clock12('06:11'), '6:11 AM');
+  assert.equal(r.clock12('12:00'), '12:00 PM');
+  assert.equal(r.clock12('18:21'), '6:21 PM');
+  assert.equal(r.clock12('23:59'), '11:59 PM');
+  assert.equal(r.clock12(undefined), undefined);
+});

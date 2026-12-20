@@ -1,5 +1,5 @@
 // Log sheet: quick-log chips, a stepper, a note, the timer and today's entries.
-import { freeBalance, timerMinutes, torontoNow, TZ } from './rules.js';
+import { clock12, freeBalance, timerMinutes, torontoNow } from './rules.js';
 import { getState, queue } from './api.js';
 import { newId } from './ops.js';
 import { esc, fmt, isSheetOpen, openSheet, swipeToDelete, toast } from './ui.js';
@@ -48,7 +48,7 @@ function refresh(id) {
 }
 
 function timeOf(ms) {
-  return new Intl.DateTimeFormat('en-CA', { timeZone: TZ, hour: 'numeric', minute: '2-digit' }).format(new Date(ms));
+  return clock12(torontoNow(ms).time);
 }
 
 function bodyHtml(state, now, id, entries) {

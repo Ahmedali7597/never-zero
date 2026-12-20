@@ -39,6 +39,14 @@ export function addDays(date, n) {
   return d.toISOString().slice(0, 10);
 }
 
+// 'HH:MM' 24-hour → '2:05 PM'. Anything else is returned as is, so a missing time still shows a dash.
+export function clock12(hhmm) {
+  const m = /^(\d{2}):(\d{2})/.exec(hhmm || '');
+  if (!m) return hhmm;
+  const h = Number(m[1]);
+  return `${h % 12 || 12}:${m[2]} ${h < 12 ? 'AM' : 'PM'}`;
+}
+
 // 1 = Monday ... 7 = Sunday
 function weekdayOf(date) {
   return utcDate(date).getUTCDay() || 7;
