@@ -5,7 +5,7 @@ const CACHE = 'nz2-next-v1';
 const SHELL = [
   './', 'index.html', 'app.css', 'manifest.webmanifest',
   'vendor/framework7/framework7-bundle.min.js', 'vendor/framework7/framework7-bundle.min.css',
-  'js/app.js', 'js/kit.js',
+  'js/app.js', 'js/kit.js', 'js/today.js', 'js/logsheet.js', 'js/rings.js', 'js/format.js',
   '../js/api.js', '../js/ops.js', '../js/rules.js',
   '../icon-180.png', '../icon-512.png',
 ];
