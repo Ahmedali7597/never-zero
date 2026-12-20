@@ -76,6 +76,21 @@ test('an existing file is overwritten with its sha', async () => {
   assert.equal(JSON.parse(put(calls).body).sha, 'abc');
 });
 
+test('push subscription keys are left out of the backup', async () => {
+  const tables = {
+    activities: [{ id: 'study', name: 'Study' }],
+    push_subs: [{ endpoint: 'https://push.example.test/x', p256dh: 'SECRETKEY', auth: 'SECRETAUTH' }],
+  };
+  const db = fakeDb(tables);
+  const { calls, fetchImpl } = fakeGitHub((url, init) => (init.method === 'PUT' ? json({}, 201) : json({}, 404)));
+  await weeklyBackup(env(db), DATE, fetchImpl);
+  const bytes = Uint8Array.from(atob(JSON.parse(put(calls).body).content), (c) => c.charCodeAt(0));
+  const exported = JSON.parse(new TextDecoder().decode(bytes));
+  assert.equal('push_subs' in exported.tables, false);
+  assert.deepEqual(exported.tables.activities, tables.activities);
+  assert.ok('settings' in exported.tables);
+});
+
 test('a PUT 401 saves github_401 and keeps the last good date', async () => {
   const db = fakeDb();
   db.settings.set('backup_last_ok', JSON.stringify('2026-12-13'));

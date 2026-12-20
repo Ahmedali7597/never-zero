@@ -169,7 +169,12 @@ async function route(request, env, url, cors, ctx) {
     });
   }
   if (request.method === 'POST' && url.pathname === '/backup/run') {
-    return json(await weeklyBackup(env, torontoNow(Date.now()).date), 200, cors);
+    try {
+      return json(await weeklyBackup(env, torontoNow(Date.now()).date), 200, cors);
+    } catch {
+      console.error('backup_failed');
+      return json({ ok: false, error: 'backup_failed' }, 500, cors);
+    }
   }
   return json({ error: 'not_found' }, 404, cors);
 }

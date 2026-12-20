@@ -35,10 +35,12 @@ async function putBackup(env, date, fetchImpl) {
   if (current.status === 200) sha = (await current.json()).sha;
   else if (current.status !== 404) return `github_${current.status}`;
 
-  const exported = await exportAll(env.DB);
+  // push_subs holds each subscription's keys, which would let anyone push to the phone, so it stays out of the backup.
+  // ponytail: the whole export is built in memory. Fine for one person's data; the Contents API caps a file near 100 MB, so split by table if it grows.
+  const { exported_at, tables: { push_subs, ...tables } } = await exportAll(env.DB);
   const body = {
     message: `backup ${date}`,
-    content: base64(enc.encode(JSON.stringify(exported))),
+    content: base64(enc.encode(JSON.stringify({ exported_at, tables }))),
   };
   if (sha) body.sha = sha;
   const res = await fetchImpl(url, {
