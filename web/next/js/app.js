@@ -1,6 +1,6 @@
 // Preview entry point: key screen and banners, tab renderers, re-render on change, date roll and resume.
 import { getKey, getState, onChange, setKey, startSync, syncStatus } from '../../js/api.js';
-import { torontoNow } from '../../js/rules.js';
+import { TZ, torontoNow } from '../../js/rules.js';
 import { esc, f7, requestRender } from './kit.js';
 
 const LABELS = { today: 'Today', health: 'Health', settings: 'Settings' };
@@ -24,6 +24,12 @@ registerTab('settings', placeholder(4));
 
 let tab = Object.hasOwn(tabs, localStorage.getItem(TAB_KEY)) ? localStorage.getItem(TAB_KEY) : 'today';
 let lastDate = null;
+
+// Same wording as the live app's date line, in Toronto time.
+function dateLine(now) {
+  const d = new Date(`${now.date}T12:00:00Z`);
+  return new Intl.DateTimeFormat('en-CA', { timeZone: TZ, weekday: 'long', month: 'long', day: 'numeric' }).format(d);
+}
 
 function bannerHtml(status) {
   const msg = BANNERS[status];
@@ -57,19 +63,22 @@ function renderTab(name) {
   const now = torontoNow(Number(localStorage.nz2_now) || Date.now());
   const status = syncStatus();
   lastDate = now.date;
-  document.getElementById(`title-${name}`).textContent = getKey() ? LABELS[name] : 'Never Zero';
+  document.querySelectorAll(`[data-for="${name}"]`).forEach((t) => {
+    t.textContent = getKey() ? LABELS[name] : 'Never Zero';
+  });
+  const head = `<div class="nz-dateline">${esc(dateLine(now))}</div>${bannerHtml(status)}`;
 
   if (status === 'nokey' || status === 'badkey') {
-    el.innerHTML = bannerHtml(status) + keyScreen();
+    el.innerHTML = head + keyScreen();
     bindKey(el);
     return;
   }
   const state = getState();
   if (!state) {
-    el.innerHTML = `${bannerHtml(status)}<div class="nz-empty">${status === 'offline' ? 'Waiting for a connection.' : 'Loading.'}</div>`;
+    el.innerHTML = `${head}<div class="nz-empty">${status === 'offline' ? 'Waiting for a connection.' : 'Loading.'}</div>`;
     return;
   }
-  el.innerHTML = bannerHtml(status) + tabs[name].render(state, now);
+  el.innerHTML = head + tabs[name].render(state, now);
   tabs[name].bind(el);
 }
 

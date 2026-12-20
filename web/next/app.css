@@ -18,6 +18,14 @@
   font-size: 15px;
 }
 .nz-banner.warn { color: var(--f7-theme-color); }
+.nz-dateline {
+  padding: 4px 16px 0;
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--f7-list-item-subtitle-text-color, inherit);
+}
 .nz-empty { text-align: center; color: var(--f7-list-item-subtitle-text-color, inherit); padding: 32px 16px; }
 
 input, textarea, select { font-size: 16px; } /* iOS zooms into smaller text */
