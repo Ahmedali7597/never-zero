@@ -4,6 +4,7 @@ import { torontoNow, withinWindow, addDays } from '../../web/js/rules.js';
 import { prayerTimes } from './prayer.js';
 import { dueReminders, overBudget } from './cron.js';
 import { APP_URL, parseSubscription, sendPush } from './push.js';
+import { syncDirtyDeadlines } from './calendar.js';
 
 const ALLOWED_ORIGINS = ['https://ahmedali7597.github.io', 'http://localhost:8080'];
 
@@ -132,6 +133,7 @@ async function route(request, env, url, cors, ctx) {
     if (!body || !Array.isArray(body.ops)) return json({ error: 'bad_body' }, 400, cors);
     try {
       await applyOps(env.DB, body.ops);
+      ctx.waitUntil(syncDirtyDeadlines(env, 5));
       const state = await loadState(env.DB);
       if (body.ops.some(isFreeEntryPut)) ctx.waitUntil(overBudgetPush(env, state));
       return json(state, 200, cors);
@@ -172,6 +174,11 @@ export default {
       await runReminders(env, Date.now());
     } catch (err) {
       console.error('reminders_failed', err);
+    }
+    try {
+      await syncDirtyDeadlines(env, 10);
+    } catch (err) {
+      console.error('calendar_sync_failed', err);
     }
   },
 };
