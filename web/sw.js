@@ -1,12 +1,16 @@
 // Service worker for Never Zero 2. Bump CACHE to force a fresh shell on every phone.
 // The old app's worker is replaced here: skipWaiting + clients.claim take over at once,
 // and every other cache (including the old app's) is deleted on activate.
-const CACHE = 'nz2-v1';
+const CACHE = 'nz2-v2';
+// Every file in web/js/ must be listed here; test/sw.test.js checks it.
 const SHELL = [
   './', 'index.html', 'app.css', 'manifest.webmanifest',
   'js/api.js', 'js/ui.js', 'js/app.js', 'js/ops.js', 'js/rules.js',
-  'js/today.js', 'js/health.js', 'js/settings.js', 'icon-180.png', 'icon-512.png',
+  'js/today.js', 'js/health.js', 'js/settings.js', 'js/logsheet.js', 'js/forms.js',
+  'icon-180.png', 'icon-512.png',
 ];
+// ponytail: a fixed 3 s; a slower-than-that network falls back to the saved copy, and the network reply still refreshes it.
+const NETWORK_WAIT_MS = 3000;
 
 self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => Promise.all(SHELL.map((u) => c.add(u).catch(() => {})))));
@@ -21,7 +25,7 @@ self.addEventListener('activate', (e) => {
   );
 });
 
-// Network first for same-origin GETs; the saved copy is used only when offline.
+// Network first for same-origin GETs. The saved copy is used when offline or when the network is slower than NETWORK_WAIT_MS.
 self.addEventListener('fetch', (e) => {
   const url = new URL(e.request.url);
   if (e.request.method !== 'GET' || url.origin !== self.location.origin) return;
@@ -30,16 +34,24 @@ self.addEventListener('fetch', (e) => {
 
 async function networkFirst(request, url) {
   const cache = await caches.open(CACHE);
-  try {
-    const res = await fetch(request, { cache: 'no-store' });
+  // Still runs after a timeout, so a late reply refreshes the cache.
+  const net = fetch(request, { cache: 'no-store' }).then((res) => {
     // Skip the version check URLs so each check does not add a cache entry.
     if (res.ok && !url.searchParams.has('fresh')) cache.put(request, res.clone());
     return res;
+  });
+  const slow = new Promise((_, reject) => setTimeout(() => reject(new Error('slow')), NETWORK_WAIT_MS));
+  try {
+    return await Promise.race([net, slow]);
   } catch {
     const saved = await cache.match(request, { ignoreSearch: true });
     if (saved) return saved;
-    if (request.mode === 'navigate') return cache.match('index.html');
-    return Response.error();
+    if (request.mode === 'navigate') {
+      const shell = await cache.match('index.html');
+      if (shell) return shell;
+    }
+    // Nothing saved: wait for the network, however slow, rather than fail.
+    return net;
   }
 }
 
