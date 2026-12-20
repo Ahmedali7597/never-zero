@@ -129,4 +129,11 @@
 
 ### Task 7 (after Ahmed approves the preview): Switch-over
 
-Not executed by this plan's run. When Ahmed approves: move `web/next/*` into `web/` (paths and SW cache name `nz2-v3`), delete the old screen files and old CSS, keep the live SW's cleanup rule, update `test/sw.test.js`, push, and check the iPhone picks up the new app on next open.
+Not executed by this plan's run. When Ahmed approves, in this order (from the final whole-branch review):
+
+1. Cut the preview's ties to old screen files first: move `PALETTE` and `WEEKDAYS` (now from `web/js/forms.js`) and `parseKg` (now from `web/js/health.js`) into preview-owned modules, so nothing in `web/next/js/` imports `forms.js`, `health.js`, `logsheet.js` or `ui.js` from `web/js/`.
+2. Move `web/next/*` into `web/`, fixing every `../../js/`, `../js/` and `../icon` path; resolve the name clashes (health, logsheet, today, settings, app) by replacing the old files, not importing from them.
+3. The new `web/sw.js` keeps the push and notificationclick handlers, uses cache `nz2-v3`, and on activate also deletes `nz2-next-*` caches.
+4. Leave a tiny `web/next/sw.js` that calls `self.registration.unregister()` (and a `web/next/index.html` that redirects to `../`), so the preview worker stops serving its old copy.
+5. Delete the old screen files and old CSS (decide the spec's open CSS question first). Port the import-walk check from `test/next-sw.test.js` into `test/sw.test.js`.
+6. Push, then check on the iPhone that the app picks up the new version on next open, reminders still arrive, and the old preview link redirects.
