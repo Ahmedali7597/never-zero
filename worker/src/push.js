@@ -20,22 +20,29 @@ export function parseSubscription(body) {
   return { endpoint, p256dh, auth };
 }
 
-// Sends to every stored subscription. A push service answer of 404 or 410 means the subscription is gone, so it is deleted.
-// One failing subscriber is logged and skipped, so the rest still get the message.
-export async function sendPush(env, payload) {
+// Sends to every stored subscription and returns how many push services accepted it (2xx).
+// A 404 or 410 means the subscription is gone, so it is deleted. Any other failure is logged and skipped,
+// so the rest still get the message.
+export async function sendPush(env, payload, fetchImpl = fetch) {
   const vapid = { subject: APP_URL, publicKey: env.VAPID_PUBLIC, privateKey: env.VAPID_PRIVATE };
   const { results } = await env.DB.prepare('SELECT endpoint, p256dh, auth FROM push_subs').all();
   const data = JSON.stringify(payload);
+  let accepted = 0;
   for (const row of results) {
     try {
       const sub = { endpoint: row.endpoint, expirationTime: null, keys: { p256dh: row.p256dh, auth: row.auth } };
       const request = await buildPushPayload({ data, options: { ttl: TTL_SECONDS } }, sub, vapid);
-      const res = await fetch(row.endpoint, request);
-      if (res.status === 404 || res.status === 410) {
+      const res = await fetchImpl(row.endpoint, request);
+      if (res.status >= 200 && res.status < 300) {
+        accepted++;
+      } else if (res.status === 404 || res.status === 410) {
         await env.DB.prepare('DELETE FROM push_subs WHERE endpoint = ?').bind(row.endpoint).run();
+      } else {
+        console.error('push_rejected', res.status);
       }
     } catch (err) {
       console.error('push_failed', err);
     }
   }
+  return accepted;
 }

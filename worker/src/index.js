@@ -48,14 +48,19 @@ async function markSent(db, key) {
     .bind(key, Date.now()).run();
 }
 
+// Sends one reminder and marks it sent only if at least one subscriber accepted it, so a later minute can retry.
+// ponytail: the send and the sent insert are not atomic. A crash between them repeats the reminder inside the window; accepted.
+async function deliver(env, reminder) {
+  const accepted = await sendPush(env, { title: reminder.title, body: reminder.body, url: APP_URL });
+  if (accepted > 0) await markSent(env.DB, reminder.key);
+}
+
 // Free time over budget, checked after an /ops that put a free entry. Runs under waitUntil.
 async function overBudgetPush(env, state) {
   try {
     const now = torontoNow(Date.now());
     const reminder = overBudget(state, now, await sentKeysToday(env.DB, now.date));
-    if (!reminder) return;
-    await sendPush(env, { title: reminder.title, body: reminder.body, url: APP_URL });
-    await markSent(env.DB, reminder.key);
+    if (reminder) await deliver(env, reminder);
   } catch (err) {
     console.error('over_budget_push_failed', err);
   }
@@ -111,8 +116,7 @@ async function runReminders(env, nowMs) {
 
   for (const r of dueReminders(state, now, sent)) {
     try {
-      await sendPush(env, { title: r.title, body: r.body, url: APP_URL });
-      await markSent(db, r.key);
+      await deliver(env, r);
     } catch (err) {
       console.error('reminder_failed', r.key, err);
     }
