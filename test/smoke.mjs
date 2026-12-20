@@ -45,6 +45,9 @@ await postOps([entry]);
 state = await postOps([entry]);
 const count = state.entries.filter((e) => e.id === `smoke-${run}`).length;
 check(count === 1, `repeated entry put: expected 1 row, got ${count}`);
+// Remove it again, so running this against the live Worker doesn't use up real free time.
+state = await postOps([{ op: 'del', table: 'entries', id: `smoke-${run}` }]);
+check(!state.entries.some((e) => e.id === `smoke-${run}`), 'smoke entry should be gone after del');
 
 // 4. A del on a deadline removes it from state
 const dl = `smoke-dl-${run}`;
