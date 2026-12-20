@@ -31,14 +31,23 @@
 input, textarea, select { font-size: 16px; } /* iOS zooms into smaller text */
 
 /* Today tab and log sheet. Colours come from Framework7 variables, so light and dark both work. */
-.sum-big { font: 700 34px/1.1 var(--f7-font-family, inherit); font-variant-numeric: tabular-nums; color: var(--f7-text-color, inherit); }
+.sum-card { margin-bottom: 0; }
+.sum-tap { display: block; color: inherit; text-decoration: none; }
+.sum-l { font-size: 13px; color: var(--f7-list-item-subtitle-text-color, inherit); text-transform: uppercase; letter-spacing: .3px; }
+.sum-big { font-size: 34px; font-weight: 700; line-height: 1.15; white-space: nowrap; font-variant-numeric: tabular-nums; color: var(--f7-text-color, inherit); }
 .sum-big.neg { color: #ff3b30; }
+.sum-sub { font-size: 15px; color: var(--f7-list-item-subtitle-text-color, inherit); }
 .sum-dots { margin-top: 8px; }
 .timer-card { margin-bottom: 0; }
 .timer-row { display: flex; align-items: center; gap: 10px; }
 .timer-row .tn { flex: 1; min-width: 0; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .timer-row .te { font-size: 15px; font-variant-numeric: tabular-nums; }
 .skip-label { font-size: 15px; margin-right: 8px; color: var(--f7-list-item-subtitle-text-color, inherit); }
+
+.media-list .item-title { white-space: normal; }
+.media-list .item-media .ring { width: 36px; height: 36px; }
+.media-list .item-after .dots { margin-top: 0; }
+.nz-tick:active { background-color: rgba(128, 128, 128, .15); }
 
 .dots { display: flex; flex-wrap: wrap; gap: 5px; align-items: center; margin-top: 6px; }
 .dots i { width: 7px; height: 7px; border-radius: 50%; background: var(--f7-list-border-color, rgba(128, 128, 128, .3)); }
@@ -58,17 +67,22 @@ input, textarea, select { font-size: 16px; } /* iOS zooms into smaller text */
 .pray.on { background: var(--f7-theme-color); color: #fff; }
 .pray.on b { color: #fff; }
 
-.check { flex: none; width: 26px; height: 26px; border-radius: 50%; border: 2px solid var(--f7-list-border-color, rgba(128, 128, 128, .5)); position: relative; transition: background-color .2s ease; }
+.check { flex: none; display: block; width: 26px; height: 26px; border-radius: 50%; border: 2px solid var(--f7-list-border-color, rgba(128, 128, 128, .5)); position: relative; transition: background-color .2s ease; }
 .check.on { background: #34c759; border-color: #34c759; }
 .check.on::after { content: ""; position: absolute; left: 7px; top: 2px; width: 5px; height: 11px; border: solid #fff; border-width: 0 2.5px 2.5px 0; transform: rotate(45deg); }
 
 .strip { display: flex; gap: 10px; overflow-x: auto; padding: 4px 16px 8px; }
-.pill { flex: none; display: flex; flex-direction: column; align-items: flex-start; gap: 2px; min-width: 150px; min-height: 44px; padding: 10px 12px; border: 0; border-radius: 12px; background: var(--f7-list-bg-color, #fff); color: inherit; text-align: left; font: inherit; }
+.pill { flex: none; display: flex; flex-direction: column; align-items: flex-start; gap: 2px; min-width: 150px; min-height: 44px; padding: 10px 12px; border: 0; border-radius: 12px; background: var(--f7-card-bg-color, var(--f7-list-bg-color)); color: var(--f7-text-color, inherit); text-align: left; font: inherit; }
 .pill:disabled { cursor: default; }
 .pill .pl { font-size: 13px; color: var(--f7-list-item-subtitle-text-color, inherit); }
-.pill .pt { font-weight: 600; }
+.pill .pt { font-weight: 600; color: var(--f7-text-color, inherit); }
+.pill .pc { font-size: 13px; color: var(--f7-list-item-subtitle-text-color, inherit); }
 .pill.soon .pl { color: #ff3b30; }
 
+/* The log sheet sizes to its content, up to 85% of the screen, and its body scrolls. */
+.sheet-modal.nz-log { height: auto; max-height: 85vh; }
+.nz-log .sheet-modal-inner { height: auto; }
+.nz-log .page-content { height: auto; max-height: calc(85vh - 44px); overflow: auto; -webkit-overflow-scrolling: touch; }
 .sheet-sub { margin: 0; padding: 12px 16px 0; font-size: 15px; color: var(--f7-list-item-subtitle-text-color, inherit); }
 .cdot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 6px; background: var(--c, var(--f7-theme-color)); }
 .chips { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; padding: 12px 16px 0; }

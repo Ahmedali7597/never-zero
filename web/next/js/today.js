@@ -21,8 +21,9 @@ function ticked(state, key, date) {
   return state.ticks.some((t) => t.key === key && t.date === date);
 }
 
+// A list block under a title. Media-list rows let the ring or check sit beside the text.
 function section(title, rows) {
-  return `<div class="block-title">${title}</div><div class="list strong inset dividers"><ul>${rows}</ul></div>`;
+  return `<div class="block-title">${title}</div><div class="list media-list strong inset dividers"><ul>${rows}</ul></div>`;
 }
 
 // Not done, soonest first. Past-due ones stay in, so a forgotten assignment still shows as Overdue.
@@ -68,12 +69,12 @@ function summary(state, now) {
     .join('');
   const from = lastBalance ?? fb.balance;
   lastBalance = fb.balance;
-  return `<div class="list strong inset"><ul><li><a class="item-link item-content" data-open="free"><div class="item-inner">`
-    + '<div class="item-title">Free time left this week</div>'
+  return '<div class="card sum-card"><a class="card-content card-content-padding sum-tap" data-open="free" role="button">'
+    + '<div class="sum-l">Free time left this week</div>'
     + `<div class="sum-big${fb.balance < 0 ? ' neg' : ''}" data-from="${from}" data-to="${fb.balance}">${fmt(from)}</div>`
-    + `<div class="item-subtitle">Today earned ${fmt(fb.todayEarned)} · used ${fmt(fb.todayUsed)}</div>`
+    + `<div class="sum-sub">Today earned ${fmt(fb.todayEarned)} · used ${fmt(fb.todayUsed)}</div>`
     + `<span class="dots sum-dots">${cells}</span>`
-    + '</div></a></li></ul></div>';
+    + '</a></div>';
 }
 
 function prayers(state, now) {
@@ -100,9 +101,11 @@ function courses(state, now) {
     if (t.logged) parts.push(`logged ${fmt(t.logged)}`);
     const next = deadlines.find((d) => d.activity_id === a.id);
     const nextLine = next ? `<div class="item-text">Next: ${esc(next.title)} · ${dueWhen(next, now)}</div>` : '';
-    const main = `<li><a class="item-link item-content" data-open="${esc(a.id)}"><div class="item-inner">`
-      + `<div class="item-title-row"><div class="item-title">${esc(a.name)}</div><div class="item-after">${ring(a.id, t.total / COURSE_MIN, a.color)}</div></div>`
-      + `<div class="item-subtitle">${parts.join(' · ') || 'Zero so far'}</div>${nextLine}${dotsFor(state, now, a)}`
+    const main = `<li><a class="item-link item-content" data-open="${esc(a.id)}">`
+      + `<div class="item-media">${ring(a.id, t.total / COURSE_MIN, a.color)}</div>`
+      + '<div class="item-inner">'
+      + `<div class="item-title-row"><div class="item-title">${esc(a.name)}</div><div class="item-after">${dotsFor(state, now, a)}</div></div>`
+      + `<div class="item-subtitle">${parts.join(' · ') || 'Zero so far'}</div>${nextLine}`
       + '</div></a></li>';
     const classRows = todays
       .filter((c) => c.activity_id === a.id)
@@ -119,8 +122,8 @@ function projects(state, now) {
   if (!list.length) return '';
   const totals = dayTotals(state, now.date, now);
   const rows = list.map((a) => `<li><a class="item-link item-content" data-open="${esc(a.id)}"><div class="item-inner">`
-    + `<div class="item-title">${esc(a.name)}</div>${a.code ? `<div class="item-subtitle">${esc(a.code)}</div>` : ''}`
-    + `<div class="item-after">${fmt(totals[a.id].logged)} today</div></div></a></li>`).join('');
+    + `<div class="item-title-row"><div class="item-title">${esc(a.name)}</div><div class="item-after">${fmt(totals[a.id].logged)} today</div></div>`
+    + `${a.code ? `<div class="item-subtitle">${esc(a.code)}</div>` : ''}</div></a></li>`).join('');
   return section('Projects', rows);
 }
 
@@ -130,20 +133,21 @@ function habits(state, now) {
   const totals = dayTotals(state, now.date, now);
   const rows = list.map((a) => {
     const weekly = a.per_week ? `${weekCount(state, now, a.id)} of ${a.per_week} this week` : '';
+    // A tick habit: the whole row toggles, so it is not a link and has no chevron.
     if (a.tick_only) {
       const key = `habit:${a.id}`;
       const on = ticked(state, key, now.date);
-      return `<li><a class="item-link item-content" data-tick="${esc(key)}" aria-pressed="${on}"><div class="item-inner">`
-        + `<div class="item-title">${esc(a.name)}</div><div class="item-subtitle">${weekly}</div>${dotsFor(state, now, a)}`
-        + `</div><div class="item-after"><span class="check${on ? ' on' : ''}"></span></div></a></li>`;
+      return `<li class="item-content nz-tick" data-tick="${esc(key)}" role="button" aria-pressed="${on}"><div class="item-inner">`
+        + `<div class="item-title-row"><div class="item-title">${esc(a.name)}</div><div class="item-after"><span class="check${on ? ' on' : ''}"></span></div></div>`
+        + `<div class="item-subtitle">${weekly}</div>${dotsFor(state, now, a)}</div></li>`;
     }
     const logged = totals[a.id].logged;
     const daily = a.min_minutes ? `Today ${fmt(logged)} of ${fmt(a.min_minutes)}` : `Today ${fmt(logged)}`;
     const pct = a.min_minutes ? logged / a.min_minutes : (logged > 0 ? 1 : 0);
-    const status = a.per_week ? '' : ring(a.id, pct, a.color);
-    return `<li><a class="item-link item-content" data-open="${esc(a.id)}"><div class="item-inner">`
-      + `<div class="item-title-row"><div class="item-title">${esc(a.name)}</div><div class="item-after">${status}</div></div>`
-      + `<div class="item-subtitle">${weekly || daily}</div>${dotsFor(state, now, a)}</div></a></li>`;
+    const media = a.per_week ? '' : `<div class="item-media">${ring(a.id, pct, a.color)}</div>`;
+    return `<li><a class="item-link item-content" data-open="${esc(a.id)}">${media}<div class="item-inner">`
+      + `<div class="item-title-row"><div class="item-title">${esc(a.name)}</div><div class="item-after">${dotsFor(state, now, a)}</div></div>`
+      + `<div class="item-subtitle">${weekly || daily}</div></div></a></li>`;
   }).join('');
   return section('Habits', rows);
 }
@@ -155,7 +159,10 @@ function deadlines(state, now) {
     const exam = d.kind === 'exam';
     const soon = daysUntil(d, now) <= 2;
     const tap = exam ? ' disabled' : ` data-done="${esc(d.id)}"`;
-    return `<button class="pill${soon ? ' soon' : ''}" type="button"${tap}><span class="pl">${exam ? 'Exam' : 'Due'} · ${dueWhen(d, now)}</span><span class="pt">${esc(d.title)}</span></button>`;
+    const act = state.activities.find((x) => x.id === d.activity_id);
+    const code = act ? act.code || act.name : '';
+    return `<button class="pill${soon ? ' soon' : ''}" type="button"${tap}><span class="pl">${exam ? 'Exam' : 'Due'} · ${dueWhen(d, now)}</span>`
+      + `<span class="pt">${esc(d.title)}</span>${code ? `<span class="pc">${esc(code)}</span>` : ''}</button>`;
   }).join('');
   return `<div class="block-title">Deadlines</div><div class="strip">${pills}</div>`;
 }

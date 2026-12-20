@@ -140,7 +140,7 @@ export function openLogSheet(id) {
     return;
   }
   sheet = f7.sheet.create({
-    content: `<div class="sheet-modal">${parts.html}</div>`,
+    content: `<div class="sheet-modal nz-log">${parts.html}</div>`,
     swipeToClose: true,
     backdrop: true,
     push: false,
