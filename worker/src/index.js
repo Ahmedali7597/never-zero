@@ -5,6 +5,7 @@ import { prayerTimes } from './prayer.js';
 import { dueReminders, overBudget } from './cron.js';
 import { APP_URL, parseSubscription, sendPush } from './push.js';
 import { syncDirtyDeadlines } from './calendar.js';
+import { weeklyBackup } from './backup.js';
 
 const ALLOWED_ORIGINS = ['https://ahmedali7597.github.io', 'http://localhost:8080'];
 
@@ -124,6 +125,16 @@ async function runReminders(env, nowMs) {
   }
 }
 
+// Sunday 03:00 Toronto, once per date. Marked sent only after a success, so a failure retries in the same window.
+async function runBackupIfDue(env, nowMs) {
+  const now = torontoNow(nowMs);
+  if (now.weekday !== 7 || !withinWindow(now.time, '03:00')) return;
+  const key = `backup:${now.date}`;
+  if ((await sentKeysToday(env.DB, now.date)).has(key)) return;
+  const { ok } = await weeklyBackup(env, now.date);
+  if (ok) await markSent(env.DB, key);
+}
+
 async function route(request, env, url, cors, ctx) {
   if (request.method === 'GET' && url.pathname === '/state') {
     return json(await loadState(env.DB), 200, cors);
@@ -157,6 +168,9 @@ async function route(request, env, url, cors, ctx) {
       'Content-Disposition': `attachment; filename="never-zero-${today}.json"`,
     });
   }
+  if (request.method === 'POST' && url.pathname === '/backup/run') {
+    return json(await weeklyBackup(env, torontoNow(Date.now()).date), 200, cors);
+  }
   return json({ error: 'not_found' }, 404, cors);
 }
 
@@ -179,6 +193,11 @@ export default {
       await syncDirtyDeadlines(env, 10);
     } catch (err) {
       console.error('calendar_sync_failed', err);
+    }
+    try {
+      await runBackupIfDue(env, Date.now());
+    } catch (err) {
+      console.error('backup_failed', err);
     }
   },
 };
