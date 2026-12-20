@@ -46,7 +46,7 @@ function summary(state, now, meals) {
   const dots = mealDots(state, now).map((on) => `<i class="${on ? 'on' : ''}"></i>`).join('');
   return `<div class="card"><div class="card-content card-content-padding hsum" style="--c:${GREEN}">`
     + `<div class="stack"><span class="sub">Eaten today</span><span class="big">${done}/${meals.length}</span></div>`
-    + `<div class="stack end"><span class="sub">${kgStr(cur)} / ${s.goal_kg} kg</span><span class="dots">${dots}</span></div>`
+    + `<div class="stack end"><span class="sub">${kgStr(cur)} / ${esc(s.goal_kg)} kg</span><span class="dots">${dots}</span></div>`
     + '</div></div>';
 }
 
@@ -80,7 +80,7 @@ function weightSection(state, now) {
   const placeholder = todayW ? `Today: ${kgStr(todayW.kg)} kg` : 'Weight in kg';
   return `<div class="block-title">Weight</div>`
     + `<div class="card"><div class="card-content card-content-padding"><div class="bar"><i style="width:${pct.toFixed(1)}%"></i></div>`
-    + `<p>${kgStr(cur)} kg now · goal ${s.goal_kg} kg · started ${s.start_kg} kg</p></div></div>`
+    + `<p>${kgStr(cur)} kg now · goal ${esc(s.goal_kg)} kg · started ${esc(s.start_kg)} kg</p></div></div>`
     + (slow ? '<div class="nz-banner warn">Under 0.25 kg gained this week. Eat more this week.</div>' : '')
     + (history ? listBox(history) : '')
     + '<div class="list list-strong inset"><ul><li class="item-content item-input"><div class="item-inner"><div class="item-input-wrap">'

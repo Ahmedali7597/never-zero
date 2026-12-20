@@ -50,6 +50,15 @@ test('next activate deletes only other nz2-next- caches', async () => {
   assert.deepEqual(deleted, ['nz2-next-old']);
 });
 
+test('live and next workers both register push and notificationclick listeners', () => {
+  const liveSrc = readFileSync(new URL('sw.js', web), 'utf8');
+  for (const src of [liveSrc, nextSrc]) {
+    for (const type of ['push', 'notificationclick']) {
+      assert.ok(src.includes(`addEventListener('${type}'`), `no ${type} listener`);
+    }
+  }
+});
+
 test('next precache list has every next module, vendor files, the shell and the shared modules they need', async () => {
   const { added } = await runWorker(nextSrc, []);
   const nextJs = readdirSync(new URL('next/js/', web)).filter((f) => f.endsWith('.js'));

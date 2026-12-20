@@ -1,6 +1,6 @@
 // Service worker for the Framework7 preview (scope /never-zero/next/). Its caches are named nz2-next-*
 // so the live app's worker (web/sw.js) and this one never delete each other's caches.
-const CACHE = 'nz2-next-v4';
+const CACHE = 'nz2-next-v5';
 // Paths are relative to this file. Shared modules are listed here so the preview opens offline.
 const SHELL = [
   './', 'index.html', 'app.css', 'manifest.webmanifest',
@@ -54,3 +54,24 @@ async function networkFirst(request, url) {
     return net;
   }
 }
+
+self.addEventListener('push', (e) => {
+  let payload = {};
+  try { payload = e.data ? e.data.json() : {}; } catch { /* not JSON: show the default title */ }
+  e.waitUntil(self.registration.showNotification(payload.title || 'Never Zero', {
+    body: payload.body || '',
+    data: { url: payload.url || './' },
+  }));
+});
+
+self.addEventListener('notificationclick', (e) => {
+  e.notification.close();
+  const url = new URL(e.notification.data?.url || './', self.location.href).href;
+  e.waitUntil((async () => {
+    const open = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
+    const same = open.find((c) => c.url === url);
+    if (same) return same.focus();
+    if (open[0]) return open[0].focus();
+    return self.clients.openWindow(url);
+  })());
+});

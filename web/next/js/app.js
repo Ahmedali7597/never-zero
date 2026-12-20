@@ -1,13 +1,14 @@
-// Preview entry point: key screen and banners, tab renderers, re-render on change, date roll and resume.
-import { getKey, getState, onChange, setKey, startSync, syncStatus } from '../../js/api.js';
+// Preview entry point: key screen and banners, tab renderers, re-render on change, date roll, resume and update check.
+import { getKey, getState, onChange, setKey, startSync, subscribePush, syncStatus } from '../../js/api.js';
 import { TZ, torontoNow } from '../../js/rules.js';
-import { esc, f7, requestRender } from './kit.js';
+import { esc, f7, isBusy, requestRender } from './kit.js';
 import * as today from './today.js';
 import * as health from './health.js';
 import * as settings from './settings.js';
 
 const LABELS = { today: 'Today', health: 'Health', settings: 'Settings' };
 const TAB_KEY = 'nz2next-tab';
+const RELOAD_KEY = 'nz2next-reload';
 const BANNERS = {
   offline: 'Offline. Changes are kept on this phone and sent when you are back online.',
   error: "Can't save right now. Will retry.",
@@ -62,6 +63,7 @@ function bindKey(el) {
 // Reads the date at render time, never a cached one.
 function renderTab(name) {
   const el = document.querySelector(`.page-content[data-tab="${name}"]`);
+  if (!el) return; // Framework7 can remove the Settings root page while deeper pages are open
   const now = torontoNow(Number(localStorage.nz2_now) || Date.now());
   const status = syncStatus();
   lastDate = now.date;
@@ -92,21 +94,48 @@ document.querySelectorAll('.tab-link').forEach((a) => {
   });
 });
 
+// Reloads once per new version. Skipped while a sheet or a text field is in use,
+// checked again after the fetch because the user can act during it.
+async function checkForUpdate() {
+  const current = document.querySelector('meta[name="version"]').content;
+  if (current === '__VERSION__' || isBusy()) return;
+  try {
+    const res = await fetch(`../version.txt?fresh=${Date.now()}`, { cache: 'no-store' });
+    if (!res.ok) return;
+    const latest = (await res.text()).trim();
+    if (latest && latest !== current && sessionStorage.getItem(RELOAD_KEY) !== latest && !isBusy()) {
+      sessionStorage.setItem(RELOAD_KEY, latest);
+      location.reload();
+    }
+  } catch { /* offline: check again next time */ }
+}
+
 onChange(requestRender);
 document.addEventListener('nz-render', () => renderTab(tab));
 // On resume the date may have rolled over while hidden, so re-render before any tap.
 document.addEventListener('visibilitychange', () => {
-  if (document.visibilityState === 'visible') requestRender();
+  if (document.visibilityState === 'visible') {
+    requestRender();
+    checkForUpdate();
+  }
 });
 // Roll to the new day when left open past midnight.
 setInterval(() => {
   if (torontoNow(Number(localStorage.nz2_now) || Date.now()).date !== lastDate) requestRender();
 }, 60000);
 
+// The old app's storage held a copy of the key and its Apps Script URL. The preview never reads it.
+localStorage.removeItem('never-zero-v2');
 startSync();
 if (tab !== 'today') f7.tab.show(`#view-${tab}`, false);
 renderTab(tab);
+checkForUpdate();
 
 if ('serviceWorker' in navigator) {
   navigator.serviceWorker.register('sw.js', { scope: './', updateViaCache: 'none' }).catch(() => {});
+}
+
+// Quietly refresh the push subscription on open once notifications are allowed.
+if (getKey() && 'Notification' in window && Notification.permission === 'granted') {
+  subscribePush().catch(() => {});
 }
