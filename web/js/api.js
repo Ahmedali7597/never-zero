@@ -3,6 +3,8 @@
 import { applyOp, newId, validateOp } from './ops.js';
 
 export const API_URL = localStorage.getItem('nz2_api') || 'https://never-zero.nz-ahmed.workers.dev';
+// Public half of the VAPID pair. The private half is a Worker secret.
+export const VAPID_PUBLIC = 'BN2015WesqWPWxb3fE2moH5rVbb57FZWheAbWV8eDfrXm_pR4bURNfNQbv8m0g4df-pTNQDdPk_1p9vfqFyLHTo';
 
 const STORE = 'nz2';
 const RETRY_MS = 20000;
@@ -120,6 +122,24 @@ export function sync() {
       if (net === 'ok' && data.outbox.length) sync();
     });
   return inflight;
+}
+
+function keyBytes(b64url) {
+  const pad = '='.repeat((4 - (b64url.length % 4)) % 4);
+  const bin = atob(b64url.replace(/-/g, '+').replace(/_/g, '/') + pad);
+  return Uint8Array.from(bin, (c) => c.charCodeAt(0));
+}
+
+// Reuses this phone's push subscription (or creates one) and saves it on the Worker. Throws on failure.
+// Notification permission must already be granted.
+export async function subscribePush() {
+  const reg = await navigator.serviceWorker.ready;
+  let sub = await reg.pushManager.getSubscription();
+  if (!sub) {
+    sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: keyBytes(VAPID_PUBLIC) });
+  }
+  const res = await call('/push/subscribe', sub.toJSON());
+  if (!res.ok) throw new Error('subscribe_failed');
 }
 
 // Browser events that drive sync and pick up changes made in another tab.

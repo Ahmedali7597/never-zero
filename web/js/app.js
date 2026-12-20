@@ -1,5 +1,5 @@
 // Entry point: tabs, key setup, render on change and on date roll, update check, service worker.
-import { getKey, getState, onChange, setKey, startSync, syncStatus } from './api.js';
+import { getKey, getState, onChange, setKey, startSync, subscribePush, syncStatus } from './api.js';
 import { TZ, torontoNow } from './rules.js';
 import { isSheetOpen, largeTitle } from './ui.js';
 import { renderToday, bindToday } from './today.js';
@@ -152,4 +152,9 @@ checkForUpdate();
 
 if ('serviceWorker' in navigator) {
   navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).catch(() => {});
+}
+
+// Quietly refresh the push subscription on open once notifications are allowed.
+if (getKey() && 'Notification' in window && Notification.permission === 'granted') {
+  subscribePush().catch(() => {});
 }

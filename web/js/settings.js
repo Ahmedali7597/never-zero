@@ -1,6 +1,6 @@
 // Settings tab: a root list of rows, each pushing a page. The current page is a module variable, not the URL.
 // Pages with a field autosave on change. Add and deadline forms use a sheet with a Save button.
-import { API_URL, getKey, getState, queue, setKey, syncStatus } from './api.js';
+import { API_URL, getKey, getState, queue, setKey, subscribePush, syncStatus } from './api.js';
 import { newId, validateOp } from './ops.js';
 import { closeSheet, esc, openSheet, swipeToDelete, toast } from './ui.js';
 import { safeColor } from './logsheet.js';
@@ -476,6 +476,29 @@ async function downloadBackup() {
   }
 }
 
+// Runs from the tap: requestPermission must be the first async call, inside the user gesture.
+async function turnOnNotifications() {
+  if (!('PushManager' in window) || !('Notification' in window)) {
+    toast('Add the app to your Home Screen first');
+    return;
+  }
+  const permission = await Notification.requestPermission();
+  if (permission === 'denied') {
+    toast('Notifications are blocked. Allow them in iPhone Settings.');
+    return;
+  }
+  if (permission !== 'granted') {
+    toast('Notifications are not on yet.');
+    return;
+  }
+  try {
+    await subscribePush();
+    toast('Notifications are on');
+  } catch {
+    toast("Couldn't turn on notifications. Check the connection.");
+  }
+}
+
 const ACTIONS = {
   add: (el) => openAddSheet(el.dataset.type),
   up: (el, state) => move(state, el.dataset.type, el.dataset.id, -1),
@@ -487,7 +510,7 @@ const ACTIONS = {
   'add-meal': () => openHealthSheet('meals'),
   'add-item': () => openHealthSheet('shop_items'),
   'add-section': () => openHealthSheet('cook_sections'),
-  notify: () => toast('Notifications come in a later update.'),
+  notify: () => turnOnNotifications(),
   backup: () => downloadBackup(),
   key: () => setKey(''),
 };

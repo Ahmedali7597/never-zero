@@ -10,6 +10,7 @@
     "wrangler": "^4.176.0"
   },
   "dependencies": {
+    "@block65/webcrypto-web-push": "^2.0.0",
     "adhan": "^4.4.6"
   }
 }
