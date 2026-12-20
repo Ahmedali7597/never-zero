@@ -50,7 +50,9 @@ test('zero reminder at nudge time names the course at zero, only in term', () =>
   const zero = list.filter((r) => r.key.startsWith('zero:'));
   assert.equal(zero.length, 1);
   assert.equal(zero[0].key, `zero:${TUE}`);
-  assert.match(zero[0].body, /Course 1/);
+  assert.match(zero[0].body, /Course 1 still at zero\. 10 minutes still counts\./);
+  assert.match(zero[0].body, /Read, Practice not done yet today\./);
+  assert.doesNotMatch(zero[0].body, /Read.*10 minutes/);
 
   const off = { ...state, entries: [
     { id: 'e1', date: '2027-04-30', activity_id: 'h2', minutes: 20, note: '', at_ms: 0 },

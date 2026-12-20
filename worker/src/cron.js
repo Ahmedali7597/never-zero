@@ -21,8 +21,15 @@ export function dueReminders(state, now, sentKeys) {
   if (withinWindow(now.time, state.settings.nudge_time)) {
     const zero = atZero(state, now);
     if (zero.length) {
-      const names = zero.map((a) => a.name).join(', ');
-      add(`zero:${now.date}`, 'Still at zero', `${names} still at zero. 10 minutes still counts.`);
+      // Courses and projects earn by the minute, so "10 minutes" fits them; a habit is just done or not.
+      const names = (habit) => zero.filter((a) => (a.type === 'habit') === habit).map((a) => a.name).join(', ');
+      const study = names(false);
+      const habits = names(true);
+      const body = [
+        study && `${study} still at zero. 10 minutes still counts.`,
+        habits && `${habits} not done yet today.`,
+      ].filter(Boolean).join(' ');
+      add(`zero:${now.date}`, 'Still at zero', body);
     }
   }
 
