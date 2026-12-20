@@ -31,7 +31,7 @@ export function listBody(state, type) {
       : (a.code || '');
     const id = esc(a.id);
     const move = type === 'course' ? '' : `<span class="nz-mv"><button class="nz-mvb" type="button" data-act="up" data-type="${type}" data-id="${id}" aria-label="Move up"${i === 0 ? ' disabled' : ''}>▲</button><button class="nz-mvb" type="button" data-act="down" data-type="${type}" data-id="${id}" aria-label="Move down"${i === list.length - 1 ? ' disabled' : ''}>▼</button></span>`;
-    return `<li class="item-content"><a class="nz-go" href="/settings/${type}/${id}/">${dot(a)}<span class="nz-name">${esc(a.name)}</span><span class="nz-meta">${esc(meta)}</span></a>${move}</li>`;
+    return `<li class="item-content"><a class="nz-go" href="/settings/${type}/${id}/">${dot(a)}<span class="nz-text"><span class="nz-name">${esc(a.name)}</span>${meta ? `<span class="nz-meta">${esc(meta)}</span>` : ''}</span></a>${move}</li>`;
   }).join('');
   const add = `<li class="item-content" data-act="add" data-type="${type}"><div class="item-inner"><div class="item-title nz-add">Add ${esc(LABEL[type].toLowerCase())}</div></div></li>`;
   return `<div class="list media-list list-strong inset list-dividers"><ul>${rows}${add}</ul></div>`;
