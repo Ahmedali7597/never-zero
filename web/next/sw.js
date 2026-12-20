@@ -1,12 +1,13 @@
 // Service worker for the Framework7 preview (scope /never-zero/next/). Its caches are named nz2-next-*
 // so the live app's worker (web/sw.js) and this one never delete each other's caches.
-const CACHE = 'nz2-next-v2';
+const CACHE = 'nz2-next-v3';
 // Paths are relative to this file. Shared modules are listed here so the preview opens offline.
 const SHELL = [
   './', 'index.html', 'app.css', 'manifest.webmanifest',
   'vendor/framework7/framework7-bundle.min.js', 'vendor/framework7/framework7-bundle.min.css',
   'js/app.js', 'js/kit.js', 'js/today.js', 'js/health.js', 'js/logsheet.js', 'js/rings.js', 'js/format.js',
-  '../js/api.js', '../js/health.js', '../js/ops.js', '../js/rules.js', '../js/ui.js',
+  'js/settings.js', 'js/settings-activities.js', 'js/fields.js',
+  '../js/api.js', '../js/forms.js', '../js/health.js', '../js/logsheet.js', '../js/ops.js', '../js/rules.js', '../js/ui.js',
   '../icon-180.png', '../icon-512.png',
 ];
 // ponytail: a fixed 3 s; a slower-than-that network falls back to the saved copy, and the network reply still refreshes it.

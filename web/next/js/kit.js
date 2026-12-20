@@ -8,10 +8,9 @@ export const f7 = new Framework7({
   darkMode: 'auto',
   iosSwipeBack: true,
 });
-// Each tab is its own view with its own page stack. Settings sub-pages will add routes here later.
+// Each tab is its own view with its own page stack. The Settings view is created in settings.js, with its routes.
 f7.views.create('#view-today', { main: true });
 f7.views.create('#view-health');
-f7.views.create('#view-settings');
 
 const ESC = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
 export function esc(s) {
