@@ -3,6 +3,7 @@ import { getKey, getState, onChange, setKey, startSync, syncStatus } from '../..
 import { TZ, torontoNow } from '../../js/rules.js';
 import { esc, f7, requestRender } from './kit.js';
 import * as today from './today.js';
+import * as health from './health.js';
 
 const LABELS = { today: 'Today', health: 'Health', settings: 'Settings' };
 const TAB_KEY = 'nz2next-tab';
@@ -20,7 +21,7 @@ export function registerTab(name, def) {
 
 const placeholder = (n) => ({ render: () => `<div class="nz-empty">Coming in Task ${n}</div>`, bind() {} });
 registerTab('today', today);
-registerTab('health', placeholder(3));
+registerTab('health', health);
 registerTab('settings', placeholder(4));
 
 let tab = Object.hasOwn(tabs, localStorage.getItem(TAB_KEY)) ? localStorage.getItem(TAB_KEY) : 'today';

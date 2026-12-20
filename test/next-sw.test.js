@@ -45,8 +45,9 @@ test('next cache name starts with nz2-next-', () => {
 });
 
 test('next activate deletes only other nz2-next- caches', async () => {
-  const { deleted } = await runWorker(nextSrc, ['nz2-next-v0', 'nz2-next-v1', 'nz2-v2', 'other-cache']);
-  assert.deepEqual(deleted, ['nz2-next-v0']);
+  const current = /const CACHE = '([^']+)'/.exec(nextSrc)[1];
+  const { deleted } = await runWorker(nextSrc, ['nz2-next-old', current, 'nz2-v2', 'other-cache']);
+  assert.deepEqual(deleted, ['nz2-next-old']);
 });
 
 test('next precache list has every next module, vendor files, the shell and the shared modules they need', async () => {
