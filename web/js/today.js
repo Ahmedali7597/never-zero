@@ -39,11 +39,10 @@ function section(title, body) {
   return `<section class="sec"><h2>${title}</h2><div class="group">${body}</div></section>`;
 }
 
-// Not done and not past, soonest first.
-function openDeadlines(state, now) {
-  const at = `${now.date}T${now.time}`;
+// Not done, soonest first. Past-due ones stay in, so a forgotten assignment still shows as Overdue.
+function openDeadlines(state) {
   return state.deadlines
-    .filter((d) => !d.done && d.due_at >= at)
+    .filter((d) => !d.done)
     .sort((a, b) => a.due_at.localeCompare(b.due_at));
 }
 
@@ -53,6 +52,7 @@ function daysUntil(d, now) {
 }
 
 function dueWhen(d, now) {
+  if (d.due_at < `${now.date}T${now.time}`) return 'Overdue';
   const n = daysUntil(d, now);
   if (n <= 0) return 'Today';
   return n === 1 ? 'Tomorrow' : `${n} days`;
@@ -68,8 +68,10 @@ function timerBanner(state) {
 
 function summary(state, now) {
   const fb = freeBalance(state, now);
+  // Courses outside the term and weekly habits have no "zero today" to show.
   const cells = state.activities
     .filter((a) => !a.archived && a.type !== 'project')
+    .filter((a) => !(a.type === 'course' && !inTerm(state, now.date)) && !(a.type === 'habit' && a.per_week))
     .map((a) => `<i class="${last7(state, now, a.id)[6] ? 'on' : ''}"${colorAttr(a)} title="${esc(a.name)}"></i>`)
     .join('');
   return `<section class="sec"><button class="group sum" type="button" data-open="free">
@@ -96,7 +98,7 @@ function courses(state, now) {
   const totals = dayTotals(state, now.date, now);
   const skipped = new Set(state.class_skips.filter((s) => s.date === now.date).map((s) => s.class_time_id));
   const todays = state.class_times.filter((c) => c.weekday === now.weekday);
-  const deadlines = openDeadlines(state, now);
+  const deadlines = openDeadlines(state);
   const rows = list.map((a) => {
     const t = totals[a.id];
     const parts = [];
@@ -143,7 +145,7 @@ function habits(state, now) {
 }
 
 function deadlines(state, now) {
-  const list = openDeadlines(state, now);
+  const list = openDeadlines(state);
   if (!list.length) return '';
   const pills = list.map((d) => {
     const exam = d.kind === 'exam';
