@@ -84,6 +84,9 @@ const REQUIRED = {
   cook_sections: ['title'],
 };
 
+// Range rules for settings after the type check. shop_day is a weekday index, 0 = Sun ... 6 = Sat.
+const SETTING_OK = { shop_day: (n) => n >= 0 && n <= 6 };
+
 // Per-column range rules: entries clamp minutes, weighins reject out-of-range kg.
 const FIT = {
   activities: { per_week: (n) => Math.min(7, Math.max(1, n)) },
@@ -131,6 +134,8 @@ function validateRow(table, raw) {
     if (out[col] === null || out[col] === undefined) return null;
   }
   if (out[def.pk] === null || out[def.pk] === undefined) return null;
+  // A class ends after it starts, on a weekday 1 (Mon) to 7 (Sun). A reversed class would lower the free-time balance.
+  if (table === 'class_times' && (out.weekday < 1 || out.weekday > 7 || out.end <= out.start)) return null;
   return out;
 }
 
@@ -176,6 +181,7 @@ function validateSetting(op) {
   }
   const value = coerce(SETTINGS[op.key], op.value, op.key);
   if (value === BAD || value === null) return null;
+  if (SETTING_OK[op.key] && !SETTING_OK[op.key](value)) return null;
   return { op: 'setting', key: op.key, value };
 }
 

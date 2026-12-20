@@ -201,3 +201,26 @@ test('newId returns a base36 string of time plus 4 chars', () => {
   assert.ok(id.length >= 8);
   assert.notEqual(newId(), newId());
 });
+
+test('validateOp rejects a class with a weekday outside 1..7', () => {
+  const row = (weekday) => ({ op: 'put', table: 'class_times', row: { id: 'ct', activity_id: 'c1', weekday, start: '09:00', end: '10:00' } });
+  assert.equal(validateOp(row(0)), null);
+  assert.equal(validateOp(row(8)), null);
+  assert.equal(validateOp(row(7)).row.weekday, 7);
+});
+
+test('validateOp rejects a class that does not end after it starts', () => {
+  const row = (start, end) => ({ op: 'put', table: 'class_times', row: { id: 'ct', activity_id: 'c1', weekday: 1, start, end } });
+  assert.equal(validateOp(row('10:00', '09:00')), null);
+  assert.equal(validateOp(row('09:00', '09:00')), null);
+  assert.equal(validateOp(row('09:00', '10:00')).row.end, '10:00');
+});
+
+test('validateOp setting shop_day must be an integer 0..6', () => {
+  const sd = (value) => validateOp({ op: 'setting', key: 'shop_day', value });
+  assert.equal(sd('0').value, 0);
+  assert.equal(sd(6).value, 6);
+  assert.equal(sd(7), null);
+  assert.equal(sd(-1), null);
+  assert.equal(sd('1.5'), null);
+});
