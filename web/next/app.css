@@ -48,6 +48,7 @@ input, textarea, select { font-size: 16px; } /* iOS zooms into smaller text */
 .media-list .item-media .ring { width: 36px; height: 36px; }
 .media-list .item-after .dots { margin-top: 0; }
 .nz-tick:active { background-color: rgba(128, 128, 128, .15); }
+.nz-tick .item-subtitle { white-space: normal; color: var(--f7-list-item-text-text-color); }
 
 .dots { display: flex; flex-wrap: wrap; gap: 5px; align-items: center; margin-top: 6px; }
 .dots i { width: 7px; height: 7px; border-radius: 50%; background: var(--f7-list-border-color, rgba(128, 128, 128, .3)); }

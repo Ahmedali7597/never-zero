@@ -34,7 +34,7 @@ function tickRow(key, on, title, meta = '') {
     + `${meta ? `<div class="item-subtitle">${esc(meta)}</div>` : ''}</div></li>`;
 }
 
-const listBox = (rows) => `<div class="list strong inset dividers"><ul>${rows}</ul></div>`;
+const listBox = (rows) => `<div class="list media-list strong inset dividers"><ul>${rows}</ul></div>`;
 const section = (title, body, foot = '') => `<div class="block-title">${title}</div>${body}`
   + (foot ? `<div class="block-footer">${foot}</div>` : '');
 
@@ -109,14 +109,14 @@ function grocerySection(state, now) {
 }
 
 function cookSections(state) {
-  return byOrder(state.cook_sections).map((c) => {
+  const items = byOrder(state.cook_sections).map((c) => {
     const id = String(c.id);
     const steps = String(c.steps || '').split('\n').map((x) => x.trim()).filter(Boolean);
-    return `<div class="list accordion-list inset"><ul><li class="accordion-item${openCooks.has(id) ? ' accordion-item-opened' : ''}" data-cook="${esc(id)}">`
+    return `<li class="accordion-item${openCooks.has(id) ? ' accordion-item-opened' : ''}" data-cook="${esc(id)}">`
       + `<a class="item-content item-link accordion-item-toggle"><div class="item-inner"><div class="item-title">${esc(c.title)}</div></div></a>`
-      + `<div class="accordion-item-content"><div class="block"><ol class="steps">${steps.map((x) => `<li>${esc(x)}</li>`).join('')}</ol></div></div>`
-      + '</li></ul></div>';
+      + `<div class="accordion-item-content"><div class="block"><ol class="steps">${steps.map((x) => `<li>${esc(x)}</li>`).join('')}</ol></div></div></li>`;
   }).join('');
+  return items ? `<div class="block-title">How to cook</div><div class="list accordion-list strong inset dividers"><ul>${items}</ul></div>` : '';
 }
 
 export function render(state, now) {
