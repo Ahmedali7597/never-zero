@@ -3,7 +3,13 @@
 import { getState } from '../../js/api.js';
 import { esc, f7, requestRender } from './kit.js';
 import { pickColour, readFields } from './fields.js';
-import { ACTIONS, activityBody, activityName, listBody, live, openDeadlineSheet, removeRow, saveActivity } from './settings-activities.js';
+import {
+  ACTIONS as ACTIVITY_ACTIONS, activityBody, activityName, listBody, live, openDeadlineSheet, removeRow, saveActivity,
+} from './settings-activities.js';
+import {
+  backupBody, deviceBody, freeBody, MORE_ACTIONS, remindersBody, saveSetting, termBody,
+} from './settings-more.js';
+import { HEALTH_ACTIONS, healthBody, saveHealthRow, saveHealthSetting } from './settings-health.js';
 
 const link = (to, title, after = '') => `<li><a class="item-link item-content" href="${to}"><div class="item-inner"><div class="item-title">${esc(title)}</div>`
   + `${after ? `<div class="item-after">${esc(after)}</div>` : ''}</div></a></li>`;
@@ -19,7 +25,7 @@ function rootBody(state) {
     + group(link('/settings/backup/', 'Backup') + link('/settings/device/', 'This device'));
 }
 
-const soon = (title) => ({ title: () => title, back: 'Settings', body: () => '<div class="nz-empty">Coming in Task 5</div>' });
+const subPage = (title, body) => ({ title: () => title, back: 'Settings', body });
 const activity = (type, back) => ({
   title: (s, id) => activityName(s, type, id),
   back,
@@ -36,12 +42,12 @@ const SPEC = {
   course: activity('course', 'Courses'),
   project: activity('project', 'Projects'),
   habit: activity('habit', 'Habits'),
-  term: soon('Term'),
-  free: soon('Free time'),
-  reminders: soon('Reminders'),
-  health: soon('Health plan'),
-  backup: soon('Backup'),
-  device: soon('This device'),
+  term: subPage('Term', termBody),
+  free: subPage('Free time', freeBody),
+  reminders: subPage('Reminders', remindersBody),
+  health: subPage('Health plan', healthBody),
+  backup: subPage('Backup', backupBody),
+  device: subPage('This device', deviceBody),
 };
 
 // The Settings view's page for one sub. Routes and the page builder both use this.
@@ -74,6 +80,19 @@ function refreshPages() {
   });
 }
 
+// Every action from the Settings pages, one map. Each gets the element, the state, its page and the add form's values.
+const ACTIONS = { ...ACTIVITY_ACTIONS, ...MORE_ACTIONS, ...HEALTH_ACTIONS };
+
+// Autosave for each kind of [data-save] box.
+const SAVERS = {
+  activity: (box) => saveActivity(box),
+  setting: (box, el) => saveSetting(el),
+  health: (box, el) => saveHealthSetting(el),
+  meal: (box) => saveHealthRow(box),
+  shop: (box) => saveHealthRow(box),
+  cook: (box) => saveHealthRow(box),
+};
+
 f7.views.create('#view-settings', { routes: ROUTES, history: false });
 // Going back to the first page makes Framework7 rebuild it empty, so fill it again.
 document.querySelector('#view-settings').addEventListener('page:init', (e) => {
@@ -86,13 +105,13 @@ function blurFocus() {
   if (el && root.contains(el)) el.blur();
 }
 
-// Reads the class form first and colours apply at once: blurring can release a held render that rebuilds them.
+// Reads the add form first and colours apply at once: blurring can release a held render that rebuilds them.
 function onClick(e) {
   const el = e.target.closest('[data-act],[data-dl],[data-color]');
   if (!el) return;
   if (el.hasAttribute('data-color')) { pickColour(el); return; }
   const pageEl = el.closest('.page');
-  const box = pageEl.querySelector('[data-add="class"]');
+  const box = pageEl.querySelector('[data-add]');
   const form = box ? readFields(box) : null;
   blurFocus(); // a focused field commits (change) before the page is rebuilt
   if (el.hasAttribute('data-dl')) { openDeadlineSheet(getState(), el.dataset.dl, el.dataset.course); return; }
@@ -100,8 +119,8 @@ function onClick(e) {
 }
 
 function onChange(e) {
-  const box = e.target.closest('[data-save="activity"]');
-  if (box) saveActivity(box);
+  const box = e.target.closest('[data-save]');
+  SAVERS[box?.dataset.save]?.(box, e.target);
 }
 
 // Buttons keep focus, so the field's change lands before the click, not in a render between.

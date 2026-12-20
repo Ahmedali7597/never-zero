@@ -50,9 +50,9 @@ function activityFields(a, type) {
   return html + colourField(a.color);
 }
 
-const titled = (title, rows) => `<div class="block-title">${esc(title)}</div><div class="list media-list list-strong inset list-dividers"><ul>${rows}</ul></div>`;
-const hint = (text) => `<li class="item-content"><div class="item-inner"><div class="item-title nz-muted">${esc(text)}</div></div></li>`;
-const swipeRow = (table, id, content) => `<li class="swipeout" data-swipe="${table}" data-id="${esc(id)}">${content}<div class="swipeout-actions-right"><a class="swipeout-delete" role="button">Delete</a></div></li>`;
+export const titled = (title, rows) => `<div class="block-title">${esc(title)}</div><div class="list media-list list-strong inset list-dividers"><ul>${rows}</ul></div>`;
+export const hint = (text) => `<li class="item-content"><div class="item-inner"><div class="item-title nz-muted">${esc(text)}</div></div></li>`;
+export const swipeRow = (table, id, content) => `<li class="swipeout" data-swipe="${table}" data-id="${esc(id)}">${content}<div class="swipeout-actions-right"><a class="swipeout-delete" role="button">Delete</a></div></li>`;
 
 function classSection(state, a) {
   const times = state.class_times
@@ -108,7 +108,7 @@ function commitActivity(box, base, v) {
 }
 
 // Rounds and clamps to lo..720. A blank or bad value becomes lo.
-function clamp(raw, lo) {
+export function clamp(raw, lo) {
   const n = Math.round(Number(raw));
   return Number.isFinite(n) ? Math.min(MAX_MIN, Math.max(lo, n)) : lo;
 }
@@ -161,7 +161,7 @@ function move(state, type, id, dir) {
 // ---- sheets ----
 
 // A Framework7 sheet with a navbar. onClick(event, sheet) gets every click inside it.
-function formSheet(title, html, onClick) {
+export function formSheet(title, html, onClick) {
   const sheet = f7.sheet.create({
     content: `<div class="sheet-modal nz-form"><div class="navbar"><div class="navbar-bg"></div><div class="navbar-inner"><div class="title">${esc(title)}</div><div class="right"><a class="link sheet-close">Done</a></div></div></div><div class="sheet-modal-inner"><div class="page-content">${html}</div></div></div>`,
     swipeToClose: true,
