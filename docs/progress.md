@@ -21,4 +21,4 @@
 ## Open questions
 
 - Prayer calculation method: check against PrayerCal when building step 4.
-- Winter 2027 courses, class times and term dates: Ahmed enters them in the app once it's live (or asks Claude to fill them from Canvas).
+- Winter 2027 courses, class times and term dates: wait until Ahmed registers in January 2027 (one last course if he passes semester 6, or repeated courses if not). Decide then: he enters them, or Claude fills them from the School calendar and Canvas. Until then the app runs with no term, so courses don't nudge.
