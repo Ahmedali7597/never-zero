@@ -28,7 +28,9 @@ function fakeDb(rows, onWrite = () => {}) {
       const stmt = {
         bind(...a) { args = a; return stmt; },
         async all() {
-          return { results: [...rows.values()].filter((r) => r.cal_dirty === 1).map((r) => ({ ...r })) };
+          if (!sql.includes('d.due_at IS NOT NULL')) throw new Error('dirty filter missing from SELECT');
+          const dirty = (r) => r.cal_dirty === 1 && (r.deleted === 1 || r.due_at != null);
+          return { results: [...rows.values()].filter(dirty).map((r) => ({ ...r })) };
         },
         async run() {
           if (sql.startsWith('UPDATE deadlines SET cal_event_id')) {
@@ -161,6 +163,37 @@ test('an insert that loses the race deletes the event it just created', async ()
   assert.ok(del, 'expected a DELETE for the orphaned event');
   assert.ok(del.url.endsWith('/events/evt-new'));
   assert.equal(rows.get('d1').cal_event_id, 'other');
+});
+
+test('a dateless row is skipped and a dated row in the same run still syncs', async () => {
+  const rows = new Map([
+    ['dateless', { id: 'dateless', title: 'Someday', code: 'CS101', kind: 'assignment', due_at: null, done: 0, deleted: 0, cal_event_id: null, cal_dirty: 1 }],
+    ['dated', { id: 'dated', title: 'Essay', code: 'CS101', kind: 'assignment', due_at: '2026-12-22T23:59', done: 0, deleted: 0, cal_event_id: null, cal_dirty: 1 }],
+  ]);
+  const { calls, fetchImpl } = fakeGoogle(() => json({ id: 'evt1' }));
+  await syncDirtyDeadlines(env(fakeDb(rows)), 5, fetchImpl);
+  const posts = calendarCalls(calls);
+  assert.equal(posts.length, 1);
+  assert.equal(JSON.parse(posts[0].body).summary, 'CS101 Essay');
+  assert.equal(rows.get('dateless').cal_dirty, 1);
+  assert.equal(rows.get('dated').cal_dirty, 0);
+});
+
+test('a malformed GOOGLE_SA is logged without any part of the secret', async () => {
+  const rows = new Map([['d1', { id: 'd1', title: 'Essay', kind: 'assignment', due_at: '2026-12-22T23:59', done: 0, deleted: 0, cal_event_id: null, cal_dirty: 1 }]]);
+  const { calls, fetchImpl } = fakeGoogle(() => json({ id: 'x' }));
+  const realError = console.error;
+  const logged = [];
+  console.error = (...args) => logged.push(args);
+  try {
+    await syncDirtyDeadlines({ GOOGLE_SA: '{"private_key":"SECRETPART', GOOGLE_CALENDAR_ID: CAL_ID, DB: fakeDb(rows) }, 5, fetchImpl);
+  } finally {
+    console.error = realError;
+  }
+  assert.ok(logged.length > 0, 'expected the failure to be logged');
+  assert.equal(JSON.stringify(logged).includes('SECRETPART'), false);
+  assert.equal(calls.length, 0);
+  assert.equal(rows.get('d1').cal_dirty, 1);
 });
 
 test('missing secrets means no fetch at all', async () => {

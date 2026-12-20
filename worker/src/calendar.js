@@ -20,7 +20,13 @@ export async function googleToken(env, fetchImpl = fetch) {
   const now = Math.floor(Date.now() / 1000);
   if (cached && cached.sa === env.GOOGLE_SA && now < cached.until) return cached.token;
 
-  const sa = JSON.parse(env.GOOGLE_SA);
+  // A parse error can quote part of the key, so it is replaced with a fixed message.
+  let sa;
+  try {
+    sa = JSON.parse(env.GOOGLE_SA);
+  } catch {
+    throw new Error('google_sa_invalid');
+  }
   const header = b64u(enc.encode(JSON.stringify({ alg: 'RS256', typ: 'JWT' })));
   const claims = b64u(enc.encode(JSON.stringify({
     iss: sa.client_email, scope: SCOPE, aud: TOKEN_URL, iat: now, exp: now + 3600,
@@ -111,7 +117,8 @@ async function syncRow(env, db, token, d, fetchImpl) {
   if (!res.ok) throw new Error(`calendar_${res.status}`);
   const { id } = await res.json();
   if ((await storeEvent(db, d, id, d.cal_event_id)) === 0) {
-    // Another run stored its event first. Remove ours so there is no duplicate; a failed delete is only logged.
+    // Another run stored its event first. Remove ours so there is no duplicate.
+    // ponytail: a failed orphan delete leaves one duplicate event in Google; it is logged, not retried.
     try {
       const del = await calendarCall(env, token, 'DELETE', id, null, fetchImpl);
       if (!del.ok && del.status !== 404 && del.status !== 410) console.error('calendar_orphan_delete_failed', del.status);
@@ -126,7 +133,7 @@ export async function syncDirtyDeadlines(env, limit, fetchImpl = fetch) {
   if (!env.GOOGLE_SA || !env.GOOGLE_CALENDAR_ID) return;
   try {
     const { results } = await env.DB.prepare(
-      'SELECT d.*, a.code AS code FROM deadlines d LEFT JOIN activities a ON a.id = d.activity_id WHERE d.cal_dirty = 1 LIMIT ?',
+      'SELECT d.*, a.code AS code FROM deadlines d LEFT JOIN activities a ON a.id = d.activity_id WHERE d.cal_dirty = 1 AND (d.deleted = 1 OR d.due_at IS NOT NULL) LIMIT ?',
     ).bind(limit).all();
     if (!results.length) return;
     const token = await googleToken(env, fetchImpl);
