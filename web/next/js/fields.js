@@ -12,7 +12,7 @@ function row(label, control, key) {
 }
 
 // An inset Framework7 list. attrs is extra markup on the list, e.g. data-save="activity".
-export const fieldList = (rows, attrs = '') => `<div class="list inset"${attrs}><ul>${rows}</ul></div>`;
+export const fieldList = (rows, attrs = '') => `<div class="list list-strong inset list-dividers"${attrs}><ul>${rows}</ul></div>`;
 
 export function textField(key, label, value = '', placeholder = '') {
   return row(label, `<input type="text" data-f="${esc(key)}" value="${esc(value)}" placeholder="${esc(placeholder)}" autocomplete="off">`, key);

@@ -43,7 +43,7 @@ function keyScreen() {
   return `
     <div class="block">
       <p>Paste your app key to load your data.</p>
-      <div class="list inset"><ul>
+      <div class="list list-strong inset"><ul>
         <li class="item-content item-input"><div class="item-inner"><div class="item-input-wrap">
           <input id="keyin" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="App key">
         </div></div></li>

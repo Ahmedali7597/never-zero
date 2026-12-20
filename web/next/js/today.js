@@ -23,7 +23,7 @@ function ticked(state, key, date) {
 
 // A list block under a title. Media-list rows let the ring or check sit beside the text.
 function section(title, rows) {
-  return `<div class="block-title">${title}</div><div class="list media-list strong inset dividers"><ul>${rows}</ul></div>`;
+  return `<div class="block-title">${title}</div><div class="list media-list list-strong inset list-dividers"><ul>${rows}</ul></div>`;
 }
 
 // Not done, soonest first. Past-due ones stay in, so a forgotten assignment still shows as Overdue.

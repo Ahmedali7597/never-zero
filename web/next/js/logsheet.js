@@ -71,10 +71,10 @@ function sheetParts(state, now, id) {
         <button type="button" data-step="5" aria-label="More">+</button>
         <button class="button button-fill" type="button" data-act="log">Log</button>
       </div>
-      <div class="list inset"><ul><li class="item-content item-input"><div class="item-inner"><div class="item-input-wrap"><input type="text" data-note maxlength="140" placeholder="Note (optional)" autocomplete="off"></div></div></li></ul></div>
+      <div class="list list-strong inset"><ul><li class="item-content item-input"><div class="item-inner"><div class="item-input-wrap"><input type="text" data-note maxlength="140" placeholder="Note (optional)" autocomplete="off"></div></div></li></ul></div>
       <div class="block">${timer}</div>
       <div class="block-title">Today</div>
-      ${rows ? `<div class="list strong inset"><ul>${rows}</ul></div>` : '<div class="block"><p class="nz-empty">Nothing logged today.</p></div>'}
+      ${rows ? `<div class="list list-strong inset"><ul>${rows}</ul></div>` : '<div class="block"><p class="nz-empty">Nothing logged today.</p></div>'}
     </div></div>`;
   return { html, entries };
 }

@@ -34,7 +34,7 @@ function tickRow(key, on, title, meta = '') {
     + `${meta ? `<div class="item-subtitle">${esc(meta)}</div>` : ''}</div></li>`;
 }
 
-const listBox = (rows) => `<div class="list media-list strong inset dividers"><ul>${rows}</ul></div>`;
+const listBox = (rows) => `<div class="list media-list list-strong inset list-dividers"><ul>${rows}</ul></div>`;
 const section = (title, body, foot = '') => `<div class="block-title">${title}</div>${body}`
   + (foot ? `<div class="block-footer">${foot}</div>` : '');
 
@@ -83,7 +83,7 @@ function weightSection(state, now) {
     + `<p>${kgStr(cur)} kg now · goal ${s.goal_kg} kg · started ${s.start_kg} kg</p></div></div>`
     + (slow ? '<div class="nz-banner warn">Under 0.25 kg gained this week. Eat more this week.</div>' : '')
     + (history ? listBox(history) : '')
-    + '<div class="list inset"><ul><li class="item-content item-input"><div class="item-inner"><div class="item-input-wrap">'
+    + '<div class="list list-strong inset"><ul><li class="item-content item-input"><div class="item-inner"><div class="item-input-wrap">'
     + `<input type="text" inputmode="decimal" autocomplete="off" placeholder="${esc(placeholder)}" aria-label="Weight in kg" data-weight-in>`
     + '</div></div></li></ul></div>'
     + '<div class="block"><button class="button button-fill" type="button" data-weigh>Save</button>'
@@ -116,7 +116,7 @@ function cookSections(state) {
       + `<a class="item-content item-link accordion-item-toggle"><div class="item-inner"><div class="item-title">${esc(c.title)}</div></div></a>`
       + `<div class="accordion-item-content"><div class="block"><ol class="steps">${steps.map((x) => `<li>${esc(x)}</li>`).join('')}</ol></div></div></li>`;
   }).join('');
-  return items ? `<div class="block-title">How to cook</div><div class="list accordion-list strong inset dividers"><ul>${items}</ul></div>` : '';
+  return items ? `<div class="block-title">How to cook</div><div class="list accordion-list list-strong inset list-dividers"><ul>${items}</ul></div>` : '';
 }
 
 export function render(state, now) {

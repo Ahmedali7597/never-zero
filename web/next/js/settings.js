@@ -1,13 +1,13 @@
 // Settings tab: the root list, and the routed Settings pages in the Settings view (its own Framework7 view).
 // Root rows are links to the pages. Sub-pages are built by pageHtml and refreshed from state on every render.
 import { getState } from '../../js/api.js';
-import { esc, f7 } from './kit.js';
+import { esc, f7, requestRender } from './kit.js';
 import { pickColour, readFields } from './fields.js';
 import { ACTIONS, activityBody, activityName, listBody, live, openDeadlineSheet, removeRow, saveActivity } from './settings-activities.js';
 
 const link = (to, title, after = '') => `<li><a class="item-link item-content" href="${to}"><div class="item-inner"><div class="item-title">${esc(title)}</div>`
   + `${after ? `<div class="item-after">${esc(after)}</div>` : ''}</div></a></li>`;
-const group = (rows) => `<div class="list inset"><ul>${rows}</ul></div>`;
+const group = (rows) => `<div class="list list-strong inset list-dividers"><ul>${rows}</ul></div>`;
 
 // Same groups and labels as renderSettings in web/js/settings.js.
 function rootBody(state) {
@@ -75,6 +75,10 @@ function refreshPages() {
 }
 
 f7.views.create('#view-settings', { routes: ROUTES, history: false });
+// Going back to the first page makes Framework7 rebuild it empty, so fill it again.
+document.querySelector('#view-settings').addEventListener('page:init', (e) => {
+  if (e.target.dataset.name === 'settings') requestRender();
+});
 const root = document.getElementById('view-settings');
 
 function blurFocus() {

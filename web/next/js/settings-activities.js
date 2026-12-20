@@ -34,7 +34,7 @@ export function listBody(state, type) {
     return `<li class="item-content"><a class="nz-go" href="/settings/${type}/${id}/">${dot(a)}<span class="nz-name">${esc(a.name)}</span><span class="nz-meta">${esc(meta)}</span></a>${move}</li>`;
   }).join('');
   const add = `<li class="item-content" data-act="add" data-type="${type}"><div class="item-inner"><div class="item-title nz-add">Add ${esc(LABEL[type].toLowerCase())}</div></div></li>`;
-  return `<div class="list media-list inset"><ul>${rows}${add}</ul></div>`;
+  return `<div class="list media-list list-strong inset list-dividers"><ul>${rows}${add}</ul></div>`;
 }
 
 // Name, code (courses and projects) or type, minimum and frequency (habits), then colour.
@@ -50,7 +50,7 @@ function activityFields(a, type) {
   return html + colourField(a.color);
 }
 
-const titled = (title, rows) => `<div class="block-title">${esc(title)}</div><div class="list media-list inset"><ul>${rows}</ul></div>`;
+const titled = (title, rows) => `<div class="block-title">${esc(title)}</div><div class="list media-list list-strong inset list-dividers"><ul>${rows}</ul></div>`;
 const hint = (text) => `<li class="item-content"><div class="item-inner"><div class="item-title nz-muted">${esc(text)}</div></div></li>`;
 const swipeRow = (table, id, content) => `<li class="swipeout" data-swipe="${table}" data-id="${esc(id)}">${content}<div class="swipeout-actions-right"><a class="swipeout-delete" role="button">Delete</a></div></li>`;
 
@@ -83,7 +83,7 @@ export function activityBody(state, type, id) {
   if (!a) return '<div class="nz-empty">This one is gone.</div>';
   const fields = fieldList(activityFields(a, type), ` data-save="activity" data-id="${esc(a.id)}"`);
   const extra = type === 'course' ? classSection(state, a) + deadlineSection(state, a) : '';
-  const archive = `<div class="list inset"><ul><li class="item-content" data-act="archive" data-id="${esc(a.id)}"><div class="item-inner"><div class="item-title nz-danger">Archive</div></div></li></ul></div>`;
+  const archive = `<div class="list list-strong inset list-dividers"><ul><li class="item-content" data-act="archive" data-id="${esc(a.id)}"><div class="item-inner"><div class="item-title nz-danger">Archive</div></div></li></ul></div>`;
   return fields + extra + archive;
 }
 
