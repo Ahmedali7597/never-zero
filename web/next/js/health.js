@@ -2,7 +2,7 @@
 // Ticks and weigh-ins go through queue(); the tab re-renders from state. Taps read the date at tap time.
 import { getState, queue } from '../../js/api.js';
 import { mealDots, shopWeek, torontoNow, TZ, weekStart } from '../../js/rules.js';
-import { parseKg } from '../../js/health.js';
+import { parseKg } from './format.js';
 import { esc, toast } from './kit.js';
 
 const DAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];

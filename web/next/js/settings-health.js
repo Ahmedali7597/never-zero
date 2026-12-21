@@ -2,7 +2,7 @@
 // swipe to delete (with undo, via removeRow), and add through a sheet. Same limits and messages as web/js/settings.js.
 import { getState, queue } from '../../js/api.js';
 import { newId, validateOp } from '../../js/ops.js';
-import { parseKg } from '../../js/health.js';
+import { parseKg } from './format.js';
 import { esc } from './kit.js';
 import { dateField, fieldList, numberField, readFields, selectField, setError, textField } from './fields.js';
 import { formSheet, swipeRow } from './settings-activities.js';

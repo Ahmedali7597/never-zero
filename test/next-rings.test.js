@@ -52,3 +52,14 @@ test('countUp sets the end value at once when from equals to', () => {
   countUp(el, 30, 30);
   assert.equal(el.textContent, '30m');
 });
+
+test('parseKg takes comma or dot, rounds to 0.1, rejects out of range', async () => {
+  const { parseKg, WEEKDAYS, PALETTE } = await import('../web/next/js/format.js');
+  assert.equal(parseKg('70,4'), 70.4);
+  assert.equal(parseKg(' 81.26 '), 81.3);
+  assert.equal(parseKg('250'), null);
+  assert.equal(parseKg('29.9'), null);
+  assert.equal(parseKg('7o'), null);
+  assert.equal(WEEKDAYS[0], 'Mon');
+  assert.equal(PALETTE.length, 8);
+});

@@ -1,6 +1,6 @@
 // Framework7 list-input helpers for the preview's Settings pages. Same names and arguments as web/js/forms.js.
 // Each field returns an <li> row, so the caller wraps the rows with fieldList(). Each field carries data-f=key.
-import { PALETTE, WEEKDAYS } from '../../js/forms.js';
+import { PALETTE, WEEKDAYS } from './format.js';
 import { esc } from './kit.js';
 import { safeColor } from './rings.js';
 

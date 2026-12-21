@@ -3,7 +3,7 @@
 import { getState, queue } from '../../js/api.js';
 import { newId, validateOp } from '../../js/ops.js';
 import { clock12 } from '../../js/rules.js';
-import { WEEKDAYS } from '../../js/forms.js';
+import { WEEKDAYS } from './format.js';
 import { esc, f7, toast } from './kit.js';
 import { safeColor } from './rings.js';
 import { colourField, dateField, fieldList, numberField, pickColour, readFields, selectField, setError, textField, timeField, weekdayField } from './fields.js';
