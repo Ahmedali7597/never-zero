@@ -109,8 +109,8 @@ function courses(state, now) {
       + '</div></a></li>';
     const classRows = todays
       .filter((c) => c.activity_id === a.id)
-      .map((c) => `<li class="item-content"><div class="item-inner"><div class="item-title">Class ${esc(clock12(c.start))}–${esc(clock12(c.end))}</div>`
-        + `<div class="item-after"><span class="skip-label">Skipped</span><label class="toggle"><input type="checkbox" data-skip="${esc(c.id)}"${skipped.has(c.id) ? ' checked' : ''}><span class="toggle-icon"></span></label></div></div></li>`)
+      .map((c) => `<li class="item-content nz-class"><div class="item-inner"><div class="item-title-row"><div class="item-title">Class ${esc(clock12(c.start))}–${esc(clock12(c.end))}</div>`
+        + `<div class="item-after"><span class="skip-label">Skipped</span><label class="toggle"><input type="checkbox" data-skip="${esc(c.id)}"${skipped.has(c.id) ? ' checked' : ''}><span class="toggle-icon"></span></label></div></div></div></li>`)
       .join('');
     return main + classRows;
   }).join('');

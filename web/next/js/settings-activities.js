@@ -3,7 +3,7 @@
 import { getState, queue } from '../../js/api.js';
 import { newId, validateOp } from '../../js/ops.js';
 import { clock12 } from '../../js/rules.js';
-import { WEEKDAYS } from './format.js';
+import { shortDate, WEEKDAYS } from './format.js';
 import { esc, f7, toast } from './kit.js';
 import { safeColor } from './rings.js';
 import { colourField, dateField, fieldList, numberField, pickColour, readFields, selectField, setError, textField, timeField, weekdayField } from './fields.js';
@@ -31,7 +31,7 @@ export function listBody(state, type) {
       : (a.code || '');
     const id = esc(a.id);
     const move = type === 'course' ? '' : `<span class="nz-mv"><button class="nz-mvb" type="button" data-act="up" data-type="${type}" data-id="${id}" aria-label="Move up"${i === 0 ? ' disabled' : ''}>▲</button><button class="nz-mvb" type="button" data-act="down" data-type="${type}" data-id="${id}" aria-label="Move down"${i === list.length - 1 ? ' disabled' : ''}>▼</button></span>`;
-    return `<li class="item-content"><a class="nz-go" href="/settings/${type}/${id}/">${dot(a)}<span class="nz-text"><span class="nz-name">${esc(a.name)}</span>${meta ? `<span class="nz-meta">${esc(meta)}</span>` : ''}</span></a>${move}</li>`;
+    return `<li class="item-content"><div class="item-inner nz-row"><a class="nz-go" href="/settings/${type}/${id}/">${dot(a)}<span class="nz-text"><span class="nz-name">${esc(a.name)}</span>${meta ? `<span class="nz-meta">${esc(meta)}</span>` : ''}</span></a>${move}</div></li>`;
   }).join('');
   const add = `<li class="item-content" data-act="add" data-type="${type}"><div class="item-inner"><div class="item-title nz-add">Add ${esc(LABEL[type].toLowerCase())}</div></div></li>`;
   return `<div class="list media-list list-strong inset list-dividers"><ul>${rows}${add}</ul></div>`;
@@ -72,7 +72,7 @@ function deadlineSection(state, a) {
     .sort((x, y) => x.due_at.localeCompare(y.due_at));
   const rows = list.map((d) => swipeRow('deadlines', d.id,
     `<div class="item-content swipeout-content" role="button" data-dl="${esc(d.id)}" data-course="${esc(a.id)}"><div class="item-inner"><div class="item-title">${esc(d.title)}</div>`
-    + `<div class="item-subtitle">${esc(`${KIND[d.kind] || d.kind} · ${d.due_at.slice(0, 10)} ${clock12(d.due_at.slice(11, 16))}${d.done ? ' · done' : ''}`)}</div></div></div>`)).join('')
+    + `<div class="item-subtitle">${esc(`${KIND[d.kind] || d.kind} · ${shortDate(d.due_at.slice(0, 10))}, ${clock12(d.due_at.slice(11, 16))}${d.done ? ' · done' : ''}`)}</div></div></div>`)).join('')
     + `<li class="item-content" data-act="add-dl" data-id="${esc(a.id)}"><div class="item-inner"><div class="item-title nz-add">Add deadline</div></div></li>`;
   return titled('Deadlines', rows);
 }

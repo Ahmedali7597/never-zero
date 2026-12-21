@@ -14,7 +14,7 @@
   padding: 10px 12px;
   border-radius: 12px;
   background: var(--f7-list-bg-color);
-  color: var(--f7-list-item-subtitle-text-color, inherit);
+  color: var(--f7-list-item-text-text-color);
   font-size: 15px;
 }
 .nz-banner.warn { color: var(--f7-theme-color); }
@@ -24,25 +24,33 @@
   font-weight: 600;
   letter-spacing: 0.04em;
   text-transform: uppercase;
-  color: var(--f7-list-item-subtitle-text-color, inherit);
+  color: var(--f7-list-item-text-text-color);
 }
-.nz-empty { text-align: center; color: var(--f7-list-item-subtitle-text-color, inherit); padding: 32px 16px; }
+.nz-empty { text-align: center; color: var(--f7-list-item-text-text-color); padding: 32px 16px; }
 
 input, textarea, select { font-size: 16px; } /* iOS zooms into smaller text */
+
+/* Buttons on pages and in sheets are 48px capsules, like iOS's main action buttons; Framework7's stock one is 34px with 4px corners.
+   Toasts aren't inside either, so their Undo button keeps its own size. */
+.ios .page-content, .ios .sheet-modal { --f7-button-height: 48px; --f7-button-border-radius: 24px; --f7-button-font-size: 17px; --f7-button-font-weight: 600; }
+.ios .stepper { --f7-button-height: 44px; --f7-button-border-radius: 22px; }
+.ios .timer-row { --f7-button-height: 34px; --f7-button-border-radius: 17px; --f7-button-font-size: 15px; }
 
 /* Today tab and log sheet. Colours come from Framework7 variables, so light and dark both work. */
 .sum-card { margin-bottom: 0; }
 .sum-tap { display: block; color: inherit; text-decoration: none; }
-.sum-l { font-size: 13px; color: var(--f7-list-item-subtitle-text-color, inherit); text-transform: uppercase; letter-spacing: .3px; }
+.sum-l { font-size: 13px; color: var(--f7-list-item-text-text-color); text-transform: uppercase; letter-spacing: .3px; }
 .sum-big { font-size: 34px; font-weight: 700; line-height: 1.15; white-space: nowrap; font-variant-numeric: tabular-nums; color: var(--f7-text-color, inherit); }
 .sum-big.neg { color: #ff3b30; }
-.sum-sub { font-size: 15px; color: var(--f7-list-item-subtitle-text-color, inherit); }
+.sum-sub { font-size: 15px; color: var(--f7-list-item-text-text-color); }
 .sum-dots { margin-top: 8px; }
 .timer-card { margin-bottom: 0; }
 .timer-row { display: flex; align-items: center; gap: 10px; }
 .timer-row .tn { flex: 1; min-width: 0; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .timer-row .te { font-size: 15px; font-variant-numeric: tabular-nums; }
-.skip-label { font-size: 15px; margin-right: 8px; color: var(--f7-list-item-subtitle-text-color, inherit); }
+/* Class rows under a course: a lighter sub-row, so the time fits on one line beside the switch. */
+.media-list .nz-class .item-title { font-weight: 400; font-size: 15px; white-space: nowrap; }
+.skip-label { font-size: 15px; margin-right: 8px; color: var(--f7-list-item-text-text-color); }
 
 .media-list .item-title { white-space: normal; }
 .media-list .item-media .ring { width: 36px; height: 36px; }
@@ -58,10 +66,11 @@ input, textarea, select { font-size: 16px; } /* iOS zooms into smaller text */
 
 .ring { display: block; flex: none; width: 40px; height: 40px; transform: rotate(-90deg); }
 .ring-track { fill: none; stroke: var(--f7-list-border-color, rgba(128, 128, 128, .3)); stroke-width: 4; }
-.ring-fill { fill: none; stroke: var(--c, var(--f7-theme-color)); stroke-width: 4; stroke-dasharray: 100; transition: stroke-dashoffset .6s cubic-bezier(.2, .8, .2, 1); }
+/* Gap longer than the circle, so an empty ring shows no sliver where the next dash would begin. */
+.ring-fill { fill: none; stroke: var(--c, var(--f7-theme-color)); stroke-width: 4; stroke-dasharray: 100 200; transition: stroke-dashoffset .6s cubic-bezier(.2, .8, .2, 1); }
 
 .pgrid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; padding: 10px 8px; }
-.pray { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; min-height: 56px; padding: 6px 2px; border: 0; border-radius: 12px; background: transparent; box-shadow: inset 0 0 0 1px var(--f7-list-border-color, rgba(128, 128, 128, .3)); font-size: 11px; color: var(--f7-list-item-subtitle-text-color, inherit); transition: transform .15s ease, background-color .2s ease; }
+.pray { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; min-height: 56px; padding: 6px 2px; border: 0; border-radius: 12px; background: transparent; box-shadow: inset 0 0 0 1px var(--f7-list-border-color, rgba(128, 128, 128, .3)); font-size: 11px; color: var(--f7-list-item-text-text-color); transition: transform .15s ease, background-color .2s ease; }
 .pray b { font-size: 13px; font-weight: 600; color: var(--f7-text-color, inherit); font-variant-numeric: tabular-nums; }
 .pray:active { transform: scale(.95); }
 .pray.next { box-shadow: inset 0 0 0 2px var(--f7-theme-color); }
@@ -69,25 +78,27 @@ input, textarea, select { font-size: 16px; } /* iOS zooms into smaller text */
 .pray.on b { color: #fff; }
 
 .check { flex: none; display: block; width: 26px; height: 26px; border-radius: 50%; border: 2px solid var(--f7-list-border-color, rgba(128, 128, 128, .5)); position: relative; transition: background-color .2s ease; }
-.check.on { background: #34c759; border-color: #34c759; }
-.check.on::after { content: ""; position: absolute; left: 7px; top: 2px; width: 5px; height: 11px; border: solid #fff; border-width: 0 2.5px 2.5px 0; transform: rotate(45deg); }
+/* An SVG tick centred in the circle, so it can't drift off-centre like a rotated border does. */
+.check.on { border-color: #34c759; background: #34c759 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M6 12.5l4 4 8-9' fill='none' stroke='%23fff' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / 18px no-repeat; }
 
-.strip { display: flex; gap: 10px; overflow-x: auto; padding: 4px 16px 8px; }
+.strip { display: flex; gap: 10px; overflow-x: auto; padding: 4px 16px 8px; scrollbar-width: none; }
+.strip::-webkit-scrollbar { display: none; }
 .pill { flex: none; display: flex; flex-direction: column; align-items: flex-start; gap: 2px; min-width: 150px; min-height: 44px; padding: 10px 12px; border: 0; border-radius: 12px; background: var(--f7-card-bg-color, var(--f7-list-bg-color)); color: var(--f7-text-color, inherit); text-align: left; font: inherit; }
 .pill:disabled { cursor: default; }
-.pill .pl { font-size: 13px; color: var(--f7-list-item-subtitle-text-color, inherit); }
+.pill .pl { font-size: 13px; color: var(--f7-list-item-text-text-color); }
 .pill .pt { font-weight: 600; color: var(--f7-text-color, inherit); }
-.pill .pc { font-size: 13px; color: var(--f7-list-item-subtitle-text-color, inherit); }
+.pill .pc { font-size: 13px; color: var(--f7-list-item-text-text-color); }
 .pill.soon .pl { color: #ff3b30; }
 
 /* The log sheet sizes to its content, up to 85% of the screen, and its body scrolls. */
 .sheet-modal.nz-log, .sheet-modal.nz-form { height: auto; max-height: 85vh; }
 .nz-log .sheet-modal-inner, .nz-form .sheet-modal-inner { height: auto; }
-.nz-log .page-content, .nz-form .page-content { padding-top: 0; height: auto; max-height: calc(85vh - 44px); overflow: auto; -webkit-overflow-scrolling: touch; }
-.sheet-sub { margin: 0; padding: 12px 16px 0; font-size: 15px; color: var(--f7-list-item-subtitle-text-color, inherit); }
+.nz-log .page-content, .nz-form .page-content { padding-top: 0; padding-bottom: calc(16px + var(--f7-safe-area-bottom)); height: auto; max-height: calc(85vh - 44px); overflow: auto; -webkit-overflow-scrolling: touch; }
+.sheet-sub { margin: 0; padding: 12px 16px 0; font-size: 15px; color: var(--f7-list-item-text-text-color); }
 .cdot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 6px; background: var(--c, var(--f7-theme-color)); }
 .chips { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; padding: 12px 16px 0; }
-.chip { min-height: 44px; border: 0; border-radius: 12px; background: rgba(120, 120, 128, .16); font-size: 16px; font-weight: 600; color: var(--f7-theme-color); transition: opacity .15s ease; }
+/* Framework7 has its own .chip; these reset its inline-flex, left-aligned layout. */
+.chip { display: flex; align-items: center; justify-content: center; height: auto; padding: 0; min-height: 44px; border: 0; border-radius: 12px; background: rgba(120, 120, 128, .16); font-size: 16px; font-weight: 600; color: var(--f7-theme-color); transition: opacity .15s ease; }
 .chip:active { opacity: .55; }
 .stepper { display: flex; align-items: center; gap: 8px; padding: 12px 16px 0; }
 .stepper button:not(.button) { min-width: 44px; min-height: 44px; border: 0; border-radius: 12px; background: rgba(120, 120, 128, .16); font-size: 22px; color: var(--f7-theme-color); }
@@ -98,7 +109,7 @@ input, textarea, select { font-size: 16px; } /* iOS zooms into smaller text */
 .hsum { display: flex; justify-content: space-between; gap: 12px; }
 .stack { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
 .stack.end { align-items: flex-end; }
-.hsum .sub { font-size: 13px; text-transform: uppercase; letter-spacing: .3px; color: var(--f7-list-item-subtitle-text-color, inherit); }
+.hsum .sub { font-size: 13px; text-transform: uppercase; letter-spacing: .3px; color: var(--f7-list-item-text-text-color); }
 .hsum .big { font-size: 34px; font-weight: 700; line-height: 1.15; font-variant-numeric: tabular-nums; color: var(--f7-text-color, inherit); }
 .bar { height: 6px; border-radius: 3px; overflow: hidden; background: var(--f7-list-border-color, rgba(128, 128, 128, .3)); }
 .bar i { display: block; height: 100%; background: var(--f7-theme-color); transition: width .6s cubic-bezier(.2, .8, .2, 1); }
@@ -122,20 +133,24 @@ input, textarea, select { font-size: 16px; } /* iOS zooms into smaller text */
 /* Settings pages: list rows, move buttons, swatches, class and deadline rows, sheet buttons. */
 .nz-go { display: flex; align-items: center; gap: 8px; flex: 1; min-width: 0; min-height: 44px; color: inherit; text-decoration: none; }
 .nz-go::after { content: var(--f7-list-chevron-icon-right); font-family: framework7-core-icons; font-feature-settings: "liga"; font-size: var(--f7-list-chevron-icon-font-size, 20px); color: var(--f7-list-chevron-icon-color); line-height: 1; margin-left: 4px; }
-.list li:has(> .nz-go:active), .list li[data-act]:active { background-color: rgba(128, 128, 128, .15); }
+.list li:has(.nz-go:active), .list li[data-act]:active { background-color: rgba(128, 128, 128, .15); }
+/* Settings list rows: name and chevron, then the move buttons, on one line (media lists stack item-inner by default). */
+.list .item-inner.nz-row { display: flex; flex-direction: row; align-items: center; padding-top: 0; padding-bottom: 0; }
 .nz-text { flex: 1; min-width: 0; display: flex; flex-direction: column; padding: 6px 0; }
 .nz-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.nz-meta { font-size: 14px; color: var(--f7-list-item-subtitle-text-color, inherit); }
+.nz-meta { font-size: 14px; color: var(--f7-list-item-text-text-color); }
 .nz-mv { display: flex; flex: none; }
 .nz-mvb { min-width: 44px; min-height: 44px; border: 0; background: transparent; font-size: 14px; color: var(--f7-theme-color); }
 .nz-mvb:disabled { opacity: .3; }
-.nz-add { color: var(--f7-theme-color); }
+.nz-add, .list .item-title.nz-add { color: var(--f7-theme-color); font-weight: 400; }
 .list .nz-danger, .nz-danger { color: var(--f7-color-red, #ff3b30); }
-.nz-muted { color: var(--f7-list-item-subtitle-text-color, inherit); }
+.nz-muted { color: var(--f7-list-item-text-text-color); }
 .nz-btnrow { padding: 12px 16px 0; }
-.swatches { display: flex; flex-wrap: wrap; }
-.swatch { position: relative; width: 44px; height: 44px; border: 0; background: transparent; }
-.swatch::after { content: ""; position: absolute; left: 8px; top: 8px; width: 28px; height: 28px; border-radius: 50%; background: var(--c); }
+/* All eight colours on one row: equal columns, each dot centred in its 44px-tall tap area. */
+.colourf { align-self: stretch; }
+.swatches { display: grid; grid-template-columns: repeat(8, 1fr); }
+.swatch { position: relative; width: 100%; height: 44px; border: 0; background: transparent; }
+.swatch::after { content: ""; position: absolute; left: 50%; top: 8px; margin-left: -14px; width: 28px; height: 28px; border-radius: 50%; background: var(--c); }
 .swatch[aria-pressed="true"]::after { box-shadow: 0 0 0 2px var(--f7-list-bg-color), 0 0 0 4px var(--c); }
 .item-input-info[hidden] { display: none; }
 .item-input-info:not([hidden]) { color: #ff3b30; font-size: 15px; }

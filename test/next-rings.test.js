@@ -63,3 +63,8 @@ test('parseKg takes comma or dot, rounds to 0.1, rejects out of range', async ()
   assert.equal(WEEKDAYS[0], 'Mon');
   assert.equal(PALETTE.length, 8);
 });
+
+test('shortDate shows weekday, month and day', async () => {
+  const { shortDate } = await import('../web/next/js/format.js');
+  assert.equal(shortDate('2026-12-20'), 'Sun, Dec 20');
+});

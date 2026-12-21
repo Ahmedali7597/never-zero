@@ -22,3 +22,7 @@ export function parseKg(raw) {
   const kg = Math.round(Number(s) * 10) / 10;
   return kg >= 30 && kg <= 200 ? kg : null;
 }
+
+// A YYYY-MM-DD date as 'Sun, Dec 20'. Read at noon UTC, so the day can't shift.
+export const shortDate = (date) => new Intl.DateTimeFormat('en-CA', { timeZone: 'UTC', weekday: 'short', month: 'short', day: 'numeric' })
+  .format(new Date(`${date}T12:00:00Z`));

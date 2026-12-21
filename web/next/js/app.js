@@ -42,15 +42,13 @@ function bannerHtml(status) {
 
 function keyScreen() {
   return `
-    <div class="block">
-      <p>Paste your app key to load your data.</p>
+    <div class="block"><p>Paste your app key to load your data.</p></div>
       <div class="list list-strong inset"><ul>
         <li class="item-content item-input"><div class="item-inner"><div class="item-input-wrap">
           <input id="keyin" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="App key">
         </div></div></li>
       </ul></div>
-      <p><button class="button button-fill" id="keysave" type="button">Save</button></p>
-    </div>`;
+      <div class="block"><button class="button button-fill" id="keysave" type="button">Save</button></div>`;
 }
 
 function bindKey(el) {

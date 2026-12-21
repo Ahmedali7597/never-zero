@@ -1,8 +1,8 @@
 // Health tab: meals and workout ticks, weigh-ins, the grocery list and the cook steps.
 // Ticks and weigh-ins go through queue(); the tab re-renders from state. Taps read the date at tap time.
 import { getState, queue } from '../../js/api.js';
-import { mealDots, shopWeek, torontoNow, TZ, weekStart } from '../../js/rules.js';
-import { parseKg } from './format.js';
+import { mealDots, shopWeek, torontoNow, weekStart } from '../../js/rules.js';
+import { parseKg, shortDate } from './format.js';
 import { esc, toast } from './kit.js';
 
 const DAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
@@ -12,8 +12,6 @@ const wired = new WeakSet();
 
 const kgStr = (n) => (Math.round(n * 10) / 10).toFixed(1);
 const dayGap = (a, b) => (Date.parse(`${b}T00:00:00Z`) - Date.parse(`${a}T00:00:00Z`)) / 864e5;
-const shortDate = (date) => new Intl.DateTimeFormat('en-CA', { timeZone: TZ, weekday: 'short', month: 'short', day: 'numeric' })
-  .format(new Date(`${date}T12:00:00Z`));
 const ticked = (state, key, date) => state.ticks.some((t) => t.key === key && t.date === date);
 const byOrder = (list) => [...list].sort((a, b) => a.sort - b.sort);
 
