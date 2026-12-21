@@ -44,3 +44,11 @@ Full design: `docs/superpowers/specs/2026-12-19-never-zero-design.md`. Each line
 - Bring over the weight targets, shop day and weigh-ins only. The grocery list is Ahmed's own list (Dec 19, kept privately in `seed/grocery-list.md`). Meals and cook steps are redrafted to use only those ingredients, and Ahmed reviews them before seeding. Why: he doesn't buy extra items, and the old meals needed oats, rice and chicken thighs.
 - Rename the old repo to `never-zero-old` while testing. Once Ahmed is satisfied, delete the old repo, the Apps Script project, the Sheet (after a CSV backup to `Downloads\Backups\Never Zero old\`) and `School\College\never-zero`. Each deletion is confirmed right before it happens.
 - Dec 19: Ahmed approved the drafted meal plan (`seed/health-draft.md`) as is. The old Sheet holds no weigh-ins, so only the targets carry over (kept in the database, not here), with health from 2026-12-19 and shop day Saturday.
+
+## Framework7 redesign (Dec 20)
+
+- UI kit: Framework7 9.4.0, vendored in `web/next/vendor/framework7/`, kit's default iOS look. Why: Ahmed wanted the smooth, native-feeling motion that plain CSS lacked, with no build step and no CDN dependency.
+- Built all at once behind a test link (`/next/`), then switched over in one go once Ahmed approves. Why: the live app keeps working while he tries the new one.
+- All times shown in 12-hour format (prayers, class times, reminders). Ahmed's request.
+- Edits in Settings save as you type, and deleting shows an Undo toast, same as the live app. Claude's call, recorded in the SDD ledger with the other rulings.
+
