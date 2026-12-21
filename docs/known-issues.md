@@ -15,3 +15,6 @@
 - A GitHub Pages deploy that fails once can be fixed by re-running the workflow; it doesn't need a new commit.
 - Testing limits: Claude's built-in browser can't register service workers, and the Chrome extension can't switch Chrome offline. The offline check has to be done on the phone.
 
+- Framework7 9 has no `--f7-list-item-subtitle-text-color` or `--f7-list-border-color`. Use `--f7-list-item-text-text-color` for grey secondary text; a fallback of `inherit` turns it white.
+- Framework7 9's tab bar needs a `.toolbar-pane` inside `.toolbar-inner`, or the frosted bar and its sliding highlight never draw.
+- Framework7 has its own `.chip`, and media lists stack `.item-inner` vertically; give row layouts their own class (`nz-row`, `item-title-row`).
