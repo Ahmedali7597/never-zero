@@ -1,6 +1,6 @@
 // Service worker for the Framework7 preview (scope /never-zero/next/). Its caches are named nz2-next-*
 // so the live app's worker (web/sw.js) and this one never delete each other's caches.
-const CACHE = 'nz2-next-v7';
+const CACHE = 'nz2-next-v8';
 // Paths are relative to this file. Shared modules are listed here so the preview opens offline.
 const SHELL = [
   './', 'index.html', 'app.css', 'manifest.webmanifest',

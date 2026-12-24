@@ -133,7 +133,9 @@ function keyBytes(b64url) {
 // Reuses this phone's push subscription (or creates one) and saves it on the Worker. Throws on failure.
 // Notification permission must already be granted.
 export async function subscribePush() {
-  const reg = await navigator.serviceWorker.ready;
+  // Always the site's main worker, so the app and the preview under next/ share one subscription. Two would double every reminder.
+  const main = await navigator.serviceWorker.getRegistration(new URL('../', import.meta.url).href);
+  const reg = main?.active ? main : await navigator.serviceWorker.ready;
   let sub = await reg.pushManager.getSubscription();
   if (!sub) {
     sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: keyBytes(VAPID_PUBLIC) });

@@ -41,7 +41,9 @@ const dot = (a) => {
 
 function rootPage(state) {
   const count = (t) => live(state, t).length;
-  return group(navRow('courses', 'Courses', String(count('course'))) + navRow('projects', 'Projects', String(count('project'))) + navRow('habits', 'Habits', String(count('habit'))))
+  // A plain link, so the preview opens without typing its address. It goes away at the switch-over.
+  const preview = '<a class="row" href="next/" style="color:inherit;text-decoration:none"><span class="name">Try the new design</span><span class="chev" aria-hidden="true">›</span></a>';
+  return group(preview) + group(navRow('courses', 'Courses', String(count('course'))) + navRow('projects', 'Projects', String(count('project'))) + navRow('habits', 'Habits', String(count('habit'))))
     + group(navRow('term', 'Term') + navRow('free', 'Free time'))
     + group(navRow('reminders', 'Reminders') + navRow('health', 'Health plan'))
     + group(navRow('backup', 'Backup') + navRow('device', 'This device'));

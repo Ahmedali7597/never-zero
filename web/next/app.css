@@ -9,6 +9,7 @@
   stroke-linejoin: round;
 }
 .tabbar .tab-link { min-height: 44px; }
+.tabbar .tab-link svg + span { margin-top: 4px; } /* Framework7 only spaces labels after its own <i> icons */
 .nz-banner {
   margin: 8px 16px 0;
   padding: 10px 12px;
@@ -28,6 +29,7 @@
 }
 .nz-empty { text-align: center; color: var(--f7-list-item-text-text-color); padding: 32px 16px; }
 
+button { font-family: inherit; } /* WebKit gives buttons their own font */
 input, textarea, select { font-size: 16px; } /* iOS zooms into smaller text */
 
 /* Buttons on pages and in sheets are 48px capsules, like iOS's main action buttons; Framework7's stock one is 34px with 4px corners.
@@ -127,7 +129,7 @@ input, textarea, select { font-size: 16px; } /* iOS zooms into smaller text */
 }
 
 /* Toasts sit just above the tab bar instead of on top of it. */
-.ios .toast.toast-bottom { bottom: calc(72px + var(--f7-safe-area-bottom)); left: 8px; width: calc(100% - 16px); border-radius: 14px; }
+.ios .toast.toast-bottom { bottom: calc(var(--f7-tabbar-icons-height) + 8px + var(--f7-safe-area-bottom)); left: 8px; width: calc(100% - 16px); border-radius: 14px; }
 .ios .toast.toast-bottom .toast-content { padding-bottom: var(--f7-toast-padding-vertical); }
 
 /* Settings pages: list rows, move buttons, swatches, class and deadline rows, sheet buttons. */

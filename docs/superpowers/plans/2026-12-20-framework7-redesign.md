@@ -135,5 +135,5 @@ Not executed by this plan's run. When Ahmed approves, in this order (from the fi
 2. Move `web/next/*` into `web/`, fixing every `../../js/`, `../js/` and `../icon` path; resolve the name clashes (health, logsheet, today, settings, app) by replacing the old files, not importing from them.
 3. The new `web/sw.js` keeps the push and notificationclick handlers, keeps skipping requests under `next/` (so the redirect stub there is reached), uses cache `nz2-v3`, and on activate also deletes `nz2-next-*` caches.
 4. Leave a tiny `web/next/sw.js` that calls `self.registration.unregister()` (and a `web/next/index.html` that redirects to `../`), so the preview worker stops serving its old copy.
-5. Delete the old screen files and old CSS (decide the spec's open CSS question first). Port the import-walk check from `test/next-sw.test.js` into `test/sw.test.js`.
+5. Remove the "Try the new design" and "Back to the current design" rows. Delete the old screen files and old CSS (decide the spec's open CSS question first). Port the import-walk check from `test/next-sw.test.js` into `test/sw.test.js`.
 6. Push, then check on the iPhone that the app picks up the new version on next open, reminders still arrive, and the old preview link redirects.

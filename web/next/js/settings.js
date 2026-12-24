@@ -18,7 +18,9 @@ const group = (rows) => `<div class="list list-strong inset list-dividers"><ul>$
 // Same groups and labels as renderSettings in web/js/settings.js.
 function rootBody(state) {
   const n = (t) => live(state, t).length;
-  return group(link('/settings/courses/', 'Courses', String(n('course'))) + link('/settings/projects/', 'Projects', String(n('project')))
+  // Leaves the preview for the live app. "external" makes Framework7 load it as a normal page.
+  const liveApp = '<li><a class="item-link item-content external" href="../"><div class="item-inner"><div class="item-title">Back to the current design</div></div></a></li>';
+  return group(liveApp) + group(link('/settings/courses/', 'Courses', String(n('course'))) + link('/settings/projects/', 'Projects', String(n('project')))
     + link('/settings/habits/', 'Habits', String(n('habit'))))
     + group(link('/settings/term/', 'Term') + link('/settings/free/', 'Free time'))
     + group(link('/settings/reminders/', 'Reminders') + link('/settings/health/', 'Health plan'))
