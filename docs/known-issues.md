@@ -18,3 +18,4 @@
 - Framework7 9 has no `--f7-list-item-subtitle-text-color` or `--f7-list-border-color`. Use `--f7-list-item-text-text-color` for grey secondary text; a fallback of `inherit` turns it white.
 - Framework7 9's tab bar needs a `.toolbar-pane` inside `.toolbar-inner`, or the frosted bar and its sliding highlight never draw.
 - Framework7 has its own `.chip`, and media lists stack `.item-inner` vertically; give row layouts their own class (`nz-row`, `item-title-row`).
+- Two service workers on one site: the live one (scope /never-zero/) also covers /never-zero/next/. Until the preview's own worker exists, the live one answered the preview link and, on a slow load, served the old app (seen on iPhone, Dec 24). web/sw.js now skips next/; keep that in the switch-over's new worker.
