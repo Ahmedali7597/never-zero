@@ -1,8 +1,8 @@
 // Settings pages: term, free time, reminders, backup and this device. Fields autosave on change (saveSetting).
-// Breaks are swipe rows with an add form. Same ops, messages, confirms and toasts as web/js/settings.js.
-import { API_URL, getKey, queue, setKey, subscribePush, syncStatus } from '../../js/api.js';
-import { newId } from '../../js/ops.js';
-import { addDays, torontoNow } from '../../js/rules.js';
+// Breaks are swipe rows with an add form.
+import { API_URL, getKey, queue, setKey, subscribePush, syncStatus } from './api.js';
+import { newId } from './ops.js';
+import { addDays, torontoNow } from './rules.js';
 import { esc, f7, toast } from './kit.js';
 import { dateField, fieldList, numberField, setError, textField, timeField } from './fields.js';
 import { clamp, hint, swipeRow, titled } from './settings-activities.js';

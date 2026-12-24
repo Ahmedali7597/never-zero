@@ -1,4 +1,4 @@
-// Framework7 app instance and the shared UI helpers for the preview's tab screens.
+// Framework7 app instance and the shared UI helpers for the tab screens.
 // The vendored classic script sets window.Framework7 before this module runs.
 const Framework7 = window.Framework7;
 

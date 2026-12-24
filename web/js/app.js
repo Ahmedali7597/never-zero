@@ -1,16 +1,12 @@
-// Entry point: tabs, key setup, render on change and on date roll, update check, service worker.
+// Entry point: key screen and banners, tab renderers, re-render on change, date roll, resume and update check.
 import { getKey, getState, onChange, setKey, startSync, subscribePush, syncStatus } from './api.js';
 import { TZ, torontoNow } from './rules.js';
-import { isSheetOpen, largeTitle } from './ui.js';
-import { renderToday, bindToday } from './today.js';
-import { renderHealth, bindHealth } from './health.js';
-import { renderSettings, bindSettings } from './settings.js';
+import { esc, f7, isBusy, requestRender } from './kit.js';
+import * as today from './today.js';
+import * as health from './health.js';
+import * as settings from './settings.js';
 
-const TABS = {
-  today: { title: 'Today', render: renderToday, bind: bindToday },
-  health: { title: 'Health', render: renderHealth, bind: bindHealth },
-  settings: { title: 'Settings', render: renderSettings, bind: bindSettings },
-};
+const LABELS = { today: 'Today', health: 'Health', settings: 'Settings' };
 const TAB_KEY = 'nz2-tab';
 const RELOAD_KEY = 'nz2-reloaded';
 const BANNERS = {
@@ -19,146 +15,127 @@ const BANNERS = {
   badkey: 'That app key was not accepted. Paste it again.',
 };
 
-const $ = (id) => document.getElementById(id);
-const view = $('view');
-const scroll = $('scroll');
-const saved = localStorage.getItem(TAB_KEY);
-let tab = Object.hasOwn(TABS, saved) ? saved : 'today';
+const tabs = {};
+// A tab supplies render(state, now) -> html and bind(el) for its page content.
+export function registerTab(name, def) {
+  tabs[name] = def;
+}
+
+registerTab('today', today);
+registerTab('health', health);
+registerTab('settings', settings);
+
+let tab = Object.hasOwn(tabs, localStorage.getItem(TAB_KEY)) ? localStorage.getItem(TAB_KEY) : 'today';
 let lastDate = null;
 
-function keyScreen() {
-  return `
-    <section class="sec">
-      <div class="group keyscreen">
-        <p>Paste your app key to load your data.</p>
-        <div class="linkin">
-          <input id="keyin" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="App key">
-          <button class="btn" id="keysave" type="button">Save</button>
-        </div>
-      </div>
-    </section>`;
-}
-
-function bindKey() {
-  const input = $('keyin');
-  const save = () => setKey(input.value);
-  $('keysave').onclick = save;
-  input.onkeydown = (e) => { if (e.key === 'Enter') save(); };
-}
-
+// The date line under the title, in Toronto time.
 function dateLine(now) {
   const d = new Date(`${now.date}T12:00:00Z`);
   return new Intl.DateTimeFormat('en-CA', { timeZone: TZ, weekday: 'long', month: 'long', day: 'numeric' }).format(d);
 }
 
-function setBanner(status) {
-  const el = $('banner');
+function bannerHtml(status) {
   const msg = BANNERS[status];
-  el.textContent = msg || '';
-  el.classList.toggle('warn', status === 'badkey' || status === 'error');
-  el.hidden = !msg;
+  if (!msg) return '';
+  return `<div class="nz-banner${status === 'badkey' || status === 'error' ? ' warn' : ''}">${esc(msg)}</div>`;
 }
 
-// True while the user is typing in the main view or the sheet.
-function isEditing() {
-  const el = document.activeElement;
-  if (!el || !['INPUT', 'TEXTAREA', 'SELECT'].includes(el.tagName)) return false;
-  if (el.tagName === 'INPUT' && ['checkbox', 'radio'].includes(el.type)) return false; // switches don't need a held render
-  return view.contains(el) || $('sheet').contains(el);
+function keyScreen() {
+  return `
+    <div class="block"><p>Paste your app key to load your data.</p></div>
+      <div class="list list-strong inset"><ul>
+        <li class="item-content item-input"><div class="item-inner"><div class="item-input-wrap">
+          <input id="keyin" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="App key">
+        </div></div></li>
+      </ul></div>
+      <div class="block"><button class="button button-fill" id="keysave" type="button">Save</button></div>`;
 }
 
-// Re-renders now, or once the field being typed in blurs. Only one render is held back at a time.
-// The hold is released too if that field leaves the document without a blur (e.g. a sheet closes).
-let pending = null; // { el, onBlur } while a render is held
-function releasePending() {
-  if (!pending) return;
-  pending.el.removeEventListener('blur', pending.onBlur);
-  pending = null;
-}
-function requestRender() {
-  if (pending && !pending.el.isConnected) releasePending();
-  if (!isEditing()) { releasePending(); render(); return; }
-  if (pending) return;
-  const el = document.activeElement;
-  const onBlur = () => { releasePending(); requestRender(); };
-  pending = { el, onBlur };
-  el.addEventListener('blur', onBlur);
+function bindKey(el) {
+  const input = el.querySelector('#keyin');
+  const save = () => setKey(input.value);
+  el.querySelector('#keysave').onclick = save;
+  input.onkeydown = (e) => { if (e.key === 'Enter') save(); };
 }
 
-function render() {
+// Reads the date at render time, never a cached one.
+function renderTab(name) {
+  const el = document.querySelector(`.page-content[data-tab="${name}"]`);
+  if (!el) return; // Framework7 can remove the Settings root page while deeper pages are open
   const now = torontoNow(Number(localStorage.nz2_now) || Date.now());
-  lastDate = now.date;
-  $('dateline').textContent = dateLine(now);
   const status = syncStatus();
-  setBanner(status);
-
-  document.querySelectorAll('.tab').forEach((b) => {
-    b.setAttribute('aria-selected', String(b.dataset.tab === tab));
+  lastDate = now.date;
+  document.querySelectorAll(`[data-for="${name}"]`).forEach((t) => {
+    t.textContent = getKey() ? LABELS[name] : 'Never Zero';
   });
-  $('title').textContent = getKey() ? TABS[tab].title : 'Never Zero';
+  const head = `<div class="nz-dateline">${esc(dateLine(now))}</div>${bannerHtml(status)}`;
 
   if (status === 'nokey' || status === 'badkey') {
-    view.innerHTML = keyScreen();
-    bindKey();
+    el.innerHTML = head + keyScreen();
+    bindKey(el);
     return;
   }
   const state = getState();
   if (!state) {
-    view.innerHTML = `<p class="empty">${status === 'offline' ? 'Waiting for a connection.' : 'Loading.'}</p>`;
+    el.innerHTML = `${head}<div class="nz-empty">${status === 'offline' ? 'Waiting for a connection.' : 'Loading.'}</div>`;
     return;
   }
-  view.innerHTML = TABS[tab].render(state, now);
-  TABS[tab].bind(view);
+  el.innerHTML = head + tabs[name].render(state, now);
+  tabs[name].bind(el);
 }
+
+document.querySelectorAll('.tab-link').forEach((a) => {
+  a.addEventListener('click', () => {
+    tab = a.dataset.nzTab;
+    localStorage.setItem(TAB_KEY, tab);
+    renderTab(tab);
+  });
+});
 
 // Reloads once per new version. Skipped while a sheet or a text field is in use,
 // checked again after the fetch because the user can act during it.
-function busy() {
-  return isSheetOpen() || ['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement?.tagName);
-}
-
 async function checkForUpdate() {
   const current = document.querySelector('meta[name="version"]').content;
-  if (current === '__VERSION__' || busy()) return;
+  if (current === '__VERSION__' || isBusy()) return;
   try {
     const res = await fetch(`version.txt?fresh=${Date.now()}`, { cache: 'no-store' });
     if (!res.ok) return;
     const latest = (await res.text()).trim();
-    if (latest && latest !== current && sessionStorage.getItem(RELOAD_KEY) !== latest && !busy()) {
+    if (latest && latest !== current && sessionStorage.getItem(RELOAD_KEY) !== latest && !isBusy()) {
       sessionStorage.setItem(RELOAD_KEY, latest);
       location.reload();
     }
   } catch { /* offline: check again next time */ }
 }
 
-document.querySelectorAll('.tab').forEach((b) => {
-  b.addEventListener('click', () => {
-    tab = b.dataset.tab;
-    localStorage.setItem(TAB_KEY, tab);
-    scroll.scrollTop = 0;
-    render();
-  });
-});
-
-largeTitle(scroll, $('title'));
 onChange(requestRender);
-document.addEventListener('sheetchanged', requestRender);
-startSync();
-// On resume the date may have rolled over while the page was hidden, so re-render before any tap.
+document.addEventListener('nz-render', () => renderTab(tab));
+// On resume the date may have rolled over while hidden, so re-render before any tap.
 document.addEventListener('visibilitychange', () => {
-  if (document.visibilityState !== 'visible') return;
-  requestRender();
-  checkForUpdate();
+  if (document.visibilityState === 'visible') {
+    requestRender();
+    checkForUpdate();
+  }
 });
-// Roll to the new day when the app is left open past midnight.
-setInterval(() => { if (torontoNow(Number(localStorage.nz2_now) || Date.now()).date !== lastDate) requestRender(); }, 60000);
-// The old app's storage held a copy of the key and its Apps Script URL. The new app never reads it.
+// Roll to the new day when left open past midnight.
+setInterval(() => {
+  if (torontoNow(Number(localStorage.nz2_now) || Date.now()).date !== lastDate) requestRender();
+}, 60000);
+
+// The old app's storage held a copy of the key and its Apps Script URL. The app never reads it.
 localStorage.removeItem('never-zero-v2');
-render();
+// Left behind by the redesign preview.
+localStorage.removeItem('nz2next-tab');
+startSync();
+if (tab !== 'today') f7.tab.show(`#view-${tab}`, false);
+renderTab(tab);
 checkForUpdate();
+// Tells the reload guard in index.html that this version started.
+window.nzStarted = true;
+sessionStorage.removeItem('nzRetry');
 
 if ('serviceWorker' in navigator) {
-  navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).catch(() => {});
+  navigator.serviceWorker.register('sw.js', { scope: './', updateViaCache: 'none' }).catch(() => {});
 }
 
 // Quietly refresh the push subscription on open once notifications are allowed.

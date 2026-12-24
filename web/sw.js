@@ -1,12 +1,14 @@
 // Service worker for Never Zero 2. Bump CACHE to force a fresh shell on every phone.
 // The old app's worker is replaced here: skipWaiting + clients.claim take over at once,
 // and every other cache (including the old app's) is deleted on activate.
-const CACHE = 'nz2-v2';
+const CACHE = 'nz2-v3';
 // Every file in web/js/ must be listed here; test/sw.test.js checks it.
 const SHELL = [
   './', 'index.html', 'app.css', 'manifest.webmanifest',
-  'js/api.js', 'js/ui.js', 'js/app.js', 'js/ops.js', 'js/rules.js',
-  'js/today.js', 'js/health.js', 'js/settings.js', 'js/logsheet.js', 'js/forms.js',
+  'vendor/framework7/framework7-bundle.min.js', 'vendor/framework7/framework7-bundle.min.css',
+  'js/api.js', 'js/ops.js', 'js/rules.js', 'js/app.js', 'js/kit.js', 'js/format.js', 'js/rings.js', 'js/fields.js',
+  'js/today.js', 'js/logsheet.js', 'js/health.js',
+  'js/settings.js', 'js/settings-activities.js', 'js/settings-more.js', 'js/settings-health.js',
   'icon-180.png', 'icon-512.png',
 ];
 // ponytail: a fixed 3 s; a slower-than-that network falls back to the saved copy, and the network reply still refreshes it.
@@ -19,20 +21,23 @@ self.addEventListener('install', (e) => {
 });
 
 self.addEventListener('activate', (e) => {
-  e.waitUntil(
-    caches.keys()
-      // Keeps the Framework7 preview's caches (web/next/sw.js uses the nz2-next- prefix).
-      .then((keys) => Promise.all(keys.filter((k) => k !== CACHE && !k.startsWith('nz2-next-')).map((k) => caches.delete(k))))
-      .then(() => self.clients.claim()),
-  );
+  e.waitUntil((async () => {
+    const old = (await caches.keys()).filter((k) => k !== CACHE);
+    await Promise.all(old.map((k) => caches.delete(k)));
+    await self.clients.claim();
+    if (!old.length) return;
+    // An update: a page opened on a slow connection may hold a mix of old and new files, so reload it.
+    // Not awaited: the reload waits for this worker to finish activating.
+    const open = await self.clients.matchAll({ type: 'window' });
+    open.forEach((c) => c.navigate(c.url).catch(() => {}));
+  })());
 });
 
 // Network first for same-origin GETs. The saved copy is used when offline or when the network is slower than NETWORK_WAIT_MS.
 self.addEventListener('fetch', (e) => {
   const url = new URL(e.request.url);
   if (e.request.method !== 'GET' || url.origin !== self.location.origin) return;
-  // The preview under next/ has its own worker. Until that worker exists (a first visit), this one must not answer
-  // for it, or a slow load falls back to this app's saved page and the preview link shows the old app.
+  // next/ only holds a redirect now (the redesign's old preview address). Answering it with this app's saved page would break it.
   if (url.pathname.startsWith(NEXT)) return;
   e.respondWith(networkFirst(e.request, url));
 });

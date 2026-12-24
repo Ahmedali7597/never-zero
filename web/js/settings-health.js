@@ -1,7 +1,7 @@
 // Health plan editor: plan settings, then meals, grocery items and cook sections. Rows autosave on change,
-// swipe to delete (with undo, via removeRow), and add through a sheet. Same limits and messages as web/js/settings.js.
-import { getState, queue } from '../../js/api.js';
-import { newId, validateOp } from '../../js/ops.js';
+// swipe to delete (with undo, via removeRow), and add through a sheet.
+import { getState, queue } from './api.js';
+import { newId, validateOp } from './ops.js';
 import { parseKg } from './format.js';
 import { esc } from './kit.js';
 import { dateField, fieldList, numberField, readFields, selectField, setError, textField } from './fields.js';

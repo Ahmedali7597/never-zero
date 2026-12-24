@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { countUp, dashOffset, dots, ring, safeColor } from '../web/next/js/rings.js';
-import { fmt } from '../web/next/js/format.js';
+import { countUp, dashOffset, dots, ring, safeColor } from '../web/js/rings.js';
+import { fmt } from '../web/js/format.js';
 
 test('dashOffset maps 0..1 to 100..0 and clamps', () => {
   assert.equal(dashOffset(0), 100);
@@ -54,7 +54,7 @@ test('countUp sets the end value at once when from equals to', () => {
 });
 
 test('parseKg takes comma or dot, rounds to 0.1, rejects out of range', async () => {
-  const { parseKg, WEEKDAYS, PALETTE } = await import('../web/next/js/format.js');
+  const { parseKg, WEEKDAYS, PALETTE } = await import('../web/js/format.js');
   assert.equal(parseKg('70,4'), 70.4);
   assert.equal(parseKg(' 81.26 '), 81.3);
   assert.equal(parseKg('250'), null);
@@ -65,6 +65,6 @@ test('parseKg takes comma or dot, rounds to 0.1, rejects out of range', async ()
 });
 
 test('shortDate shows weekday, month and day', async () => {
-  const { shortDate } = await import('../web/next/js/format.js');
+  const { shortDate } = await import('../web/js/format.js');
   assert.equal(shortDate('2026-12-20'), 'Sun, Dec 20');
 });

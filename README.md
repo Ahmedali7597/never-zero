@@ -4,7 +4,7 @@ A personal study and habit tracker for one person, installed as an iPhone home-s
 
 ## How it's built
 
-- `web/`: the app. Plain HTML, CSS and JavaScript modules with no build step, hosted on GitHub Pages.
+- `web/`: the app. Plain HTML, CSS and JavaScript modules with no build step, hosted on GitHub Pages. The iPhone look comes from Framework7, saved in `web/vendor/framework7/`. `web/next/` only redirects the old preview address.
 - `worker/`: a Cloudflare Worker with a D1 (SQLite) database. It stores everything, sends reminders from a once-a-minute cron, syncs deadlines to Google Calendar and takes the weekly backup.
 - `web/js/rules.js` (the time maths) and `web/js/ops.js` (the change format) are shared by the app and the Worker.
 - `test/`: unit tests for the shared modules and the prayer times.
