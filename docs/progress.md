@@ -10,8 +10,14 @@
 - Steps 1 to 9 of the build order are done and live at https://ahmedali7597.github.io/never-zero/ (Worker at never-zero.nz-ahmed.workers.dev). Calendar sync, push reminders and the weekly GitHub backup are set up and were checked live.
 - Waiting on two scheduled runs to fire on their own: the first Sunday backup (Dec 27, 03:00 Toronto) and one 8 pm nudge.
 - Framework7 redesign (spec `docs/superpowers/specs/2026-12-20-framework7-redesign-design.md`, plan `docs/superpowers/plans/2026-12-20-framework7-redesign.md`): Tasks 1 to 6 done, final review done and its fixes pushed. The preview runs at `/never-zero/next/` beside the live app, with its own service worker and caches (`nz2-next-*`).
-- Switch-over (plan Task 7): step 1 done (a72de50, the preview no longer imports the old screen files). Steps 2 to 6 wait for Ahmed's OK after he tries the preview on his iPhone, including an airplane-mode open.
-- Still open from Ahmed: whether to redesign the Health plan editor (one long page of about 108 fields) into rows that open an edit sheet, before the switch-over.
+
+## 2026-12-24
+
+- Ahmed saw the new design on his iPhone and asked for the space above the titles to be smaller and for the switch. Done and live in 5c7417d: the main address runs the Framework7 design, `/never-zero/next/` only redirects to it.
+- Checked in WebKit before the push: upgrading from the previous live version keeps the key and the same service worker registration, clears the old caches, works with the server down, and recovers by itself on slow connections. The live site was checked after the deploy.
+- Waiting on Ahmed's iPhone: open the app once normally, once in airplane mode, and see that a reminder still arrives.
+- To undo the switch: `git revert 5c7417d`, then raise `CACHE` in `web/sw.js` past `nz2-v3`.
+- Optional, never decided: turn the Health plan editor (one long page of about 108 fields) into rows that open an edit sheet.
 
 ## Build order
 

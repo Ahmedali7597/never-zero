@@ -67,4 +67,4 @@ The app works, but it feels like a web page: tabs and Settings pages swap instan
 
 ## Open questions (decide before switch-over)
 
-- Whether the old CSS file goes entirely or keeps the ring/dot styles.
+- Decided 2026-12-24: the old CSS file goes entirely; the new one has its own ring and dot styles.

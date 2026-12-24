@@ -129,7 +129,7 @@
 
 ### Task 7 (after Ahmed approves the preview): Switch-over
 
-Not executed by this plan's run. When Ahmed approves, in this order (from the final whole-branch review):
+Done 2026-12-24 (step 1 in a72de50, steps 2 to 6 in 5c7417d; the iPhone checks in step 6 are Ahmed's). The order used (from the final whole-branch review):
 
 1. Cut the preview's ties to old screen files first: move `PALETTE` and `WEEKDAYS` (now from `web/js/forms.js`) and `parseKg` (now from `web/js/health.js`) into preview-owned modules, so nothing in `web/next/js/` imports `forms.js`, `health.js`, `logsheet.js` or `ui.js` from `web/js/`.
 2. Move `web/next/*` into `web/`, fixing every `../../js/`, `../js/` and `../icon` path; resolve the name clashes (health, logsheet, today, settings, app) by replacing the old files, not importing from them.

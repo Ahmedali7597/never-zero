@@ -6,7 +6,7 @@
 - A scheduled job isn't done until one run has fired on its own (rule from CLAUDE.md).
 - Framework7 9 renamed list modifiers: use `list-strong`, `list-dividers`, `inset` and `media-list` (two-line rows). The v8 names `strong` and `dividers` silently give lists no card background.
 - Framework7 reads `data-tab` as a CSS selector, so the tab links use `data-nz-tab`.
-- Framework7 rebuilds a view's first page empty when you go back two levels. The fix is a `page:init` listener that re-renders it (`web/next/js/settings.js`); `stackPages` did not help.
+- Framework7 rebuilds a view's first page empty when you go back two levels. The fix is a `page:init` listener that re-renders it (`web/js/settings.js`); `stackPages` did not help.
 - Framework7's toast rule is `.ios .toast.toast-bottom`; an override needs at least that specificity.
 - Reduced motion: set durations to 0.01ms, not 0, so Framework7 still gets its transition-end events.
 - Prayer times can differ from PrayerCal by 1 to 2 minutes (different rounding). Fine for reminders.
@@ -18,8 +18,10 @@
 - Framework7 9 has no `--f7-list-item-subtitle-text-color` or `--f7-list-border-color`. Use `--f7-list-item-text-text-color` for grey secondary text; a fallback of `inherit` turns it white.
 - Framework7 9's tab bar needs a `.toolbar-pane` inside `.toolbar-inner`, or the frosted bar and its sliding highlight never draw.
 - Framework7 has its own `.chip`, and media lists stack `.item-inner` vertically; give row layouts their own class (`nz-row`, `item-title-row`).
-- Two service workers on one site: the live one (scope /never-zero/) also covers /never-zero/next/. On a slow first visit it answered the preview link with the live app's page, which then broke (blank, reproduced in WebKit). web/sw.js now skips next/; keep that in the switch-over's new worker. This was not why Ahmed's iPhone showed the old app on Dec 24: a working old app means Chrome was on the main address.
-- iPhone address bars show only the site name, so /never-zero/ and /never-zero/next/ look the same. Settings has a "Try the new design" button instead.
+- Two service workers on one site overlap: the main one (scope /never-zero/) also covers /never-zero/next/. `web/sw.js` skips next/ so the redirect there is reached; keep that. `web/next/sw.js` only retires the old preview worker.
+- iPhone address bars show only the site name, so two pages of this site look the same there.
 - Push sign-up must go through the main worker (`subscribePush` in web/js/api.js). A second worker means a second subscription, and every reminder arrives twice.
 - Framework7 9 has no `tabbar-labels`; a tab bar with icons needs `tabbar-icons`.
+- Raise `CACHE` in `web/sw.js` for any release that changes many files at once: that clears the old copies and reloads open pages, so old and new files can't mix.
+- In WebKit tests, give each case its own browser. Cases sharing one browser upset each other's service workers and look stuck.
 - Test in the iPhone's engine: Playwright's WebKit runs on this PC (devices['iPhone 15']). It has service workers, but does not draw the glass blur.

@@ -47,8 +47,10 @@ Full design: `docs/superpowers/specs/2026-12-19-never-zero-design.md`. Each line
 
 ## Framework7 redesign (Dec 20)
 
-- UI kit: Framework7 9.4.0, vendored in `web/next/vendor/framework7/`, kit's default iOS look. Why: Ahmed wanted the smooth, native-feeling motion that plain CSS lacked, with no build step and no CDN dependency.
+- UI kit: Framework7 9.4.0, vendored in `web/vendor/framework7/`, kit's default iOS look. Why: Ahmed wanted the smooth, native-feeling motion that plain CSS lacked, with no build step and no CDN dependency.
 - Built all at once behind a test link (`/next/`), then switched over in one go once Ahmed approves. Why: the live app keeps working while he tries the new one.
+- Dec 24: Ahmed approved the switch. The old CSS file went entirely, because the new `app.css` has its own ring and dot styles. The three tab pages use a 36px bar instead of Framework7's 76px, since they have no back button.
+- After an update, the service worker reloads any open page (`activate` in `web/sw.js`). Why: on a slow connection the first open can mix old and new files and stay blank.
 - All times shown in 12-hour format (prayers, class times, reminders). Ahmed's request.
 - Edits in Settings save as you type, and deleting shows an Undo toast, same as the live app. Claude's call, recorded in the SDD ledger with the other rulings.
 
