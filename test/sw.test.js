@@ -45,3 +45,23 @@ test('live sw.js activate keeps the preview caches (nz2-next-*)', async () => {
   const deleted = await activatedDeletes(['nz2-v1', 'nz2-next-v1', 'nz2-next-v0', 'nz2-v2']);
   assert.deepEqual(deleted, ['nz2-v1']);
 });
+
+test('live worker leaves the preview under next/ to the network', () => {
+  const listeners = {};
+  const self = {
+    location: { origin: 'https://example.test', href: 'https://example.test/never-zero/sw.js' },
+    addEventListener: (type, fn) => { listeners[type] = fn; },
+    skipWaiting: () => {},
+    clients: { claim: async () => {} },
+  };
+  vm.runInNewContext(sw, { self, caches: { open: async () => ({ match: async () => null, put: async () => {} }) }, URL, Promise, setTimeout, fetch: () => new Promise(() => {}), console });
+  const answered = (path) => {
+    let hit = false;
+    listeners.fetch({ request: { method: 'GET', url: `https://example.test${path}`, mode: 'navigate' }, respondWith: () => { hit = true; } });
+    return hit;
+  };
+  assert.equal(answered('/never-zero/next/'), false);
+  assert.equal(answered('/never-zero/next/js/app.js'), false);
+  assert.equal(answered('/never-zero/'), true);
+  assert.equal(answered('/never-zero/js/app.js'), true);
+});

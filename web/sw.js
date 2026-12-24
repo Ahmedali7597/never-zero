@@ -11,6 +11,7 @@ const SHELL = [
 ];
 // ponytail: a fixed 3 s; a slower-than-that network falls back to the saved copy, and the network reply still refreshes it.
 const NETWORK_WAIT_MS = 3000;
+const NEXT = new URL('next/', self.location.href).pathname;
 
 self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => Promise.all(SHELL.map((u) => c.add(u).catch(() => {})))));
@@ -30,6 +31,9 @@ self.addEventListener('activate', (e) => {
 self.addEventListener('fetch', (e) => {
   const url = new URL(e.request.url);
   if (e.request.method !== 'GET' || url.origin !== self.location.origin) return;
+  // The preview under next/ has its own worker. Until that worker exists (a first visit), this one must not answer
+  // for it, or a slow load falls back to this app's saved page and the preview link shows the old app.
+  if (url.pathname.startsWith(NEXT)) return;
   e.respondWith(networkFirst(e.request, url));
 });
 
