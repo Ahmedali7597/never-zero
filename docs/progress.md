@@ -15,7 +15,7 @@
 
 - Ahmed saw the new design on his iPhone and asked for the space above the titles to be smaller and for the switch. Done and live in 5c7417d: the main address runs the Framework7 design, `/never-zero/next/` only redirects to it.
 - Checked in WebKit before the push: upgrading from the previous live version keeps the key and the same service worker registration, clears the old caches, works with the server down, and recovers by itself on slow connections. The live site was checked after the deploy.
-- Waiting on Ahmed's iPhone: open the app once normally, once in airplane mode, and see that a reminder still arrives.
+- Ahmed's iPhone screenshots confirm Today, Health, Settings and the airplane-mode open. Three flaws they showed are fixed: scrolled text behind the small title, one-line rows off-centre, indented Offline message. Still to see: a reminder arriving on the phone after the switch.
 - To undo the switch: `git revert 5c7417d`, then raise `CACHE` in `web/sw.js` past `nz2-v3`.
 - Optional, never decided: turn the Health plan editor (one long page of about 108 fields) into rows that open an edit sheet.
 

@@ -1,6 +1,9 @@
 /* Framework7 supplies the kit look; these are the app's own bits. */
 /* The three tab pages have no back button, so the bar above their large title can be short (Framework7's is 76px). */
 .page[data-name="today"], .page[data-name="health"], .page[data-name="settings"] { --f7-navbar-height: 36px; }
+/* In a bar that short the stock fade is half gone behind the small title. Keep it solid there and fade out just below the bar. */
+.ios .navbar-large .navbar-bg::after { bottom: -16px; background-image: linear-gradient(to bottom, var(--f7-navbar-bg-color, var(--f7-bars-bg-color)) calc(100% - 20px), transparent); }
+.dark .navbar-large { --f7-navbar-bg-color: #000; } /* the stock dark bar colour is half see-through */
 .tabbar .tab-link svg {
   width: 26px;
   height: 26px;
@@ -14,9 +17,6 @@
 .tabbar .tab-link svg + span { margin-top: 4px; } /* Framework7 only spaces labels after its own <i> icons */
 .nz-banner {
   margin: 8px 16px 0;
-  padding: 10px 12px;
-  border-radius: 12px;
-  background: var(--f7-list-bg-color);
   color: var(--f7-list-item-text-text-color);
   font-size: 15px;
 }
@@ -60,6 +60,7 @@ input, textarea, select { font-size: 16px; } /* iOS zooms into smaller text */
 .media-list .item-media .ring { width: 36px; height: 36px; }
 .media-list .item-after .dots { margin-top: 0; }
 .nz-tick:active { background-color: rgba(128, 128, 128, .15); }
+.nz-tick .item-title-row { align-items: center; }
 .nz-tick .item-subtitle { white-space: normal; color: var(--f7-list-item-text-text-color); }
 
 .dots { display: flex; flex-wrap: wrap; gap: 5px; align-items: center; margin-top: 6px; }

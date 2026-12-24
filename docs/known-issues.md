@@ -21,6 +21,7 @@
 - Two service workers on one site overlap: the main one (scope /never-zero/) also covers /never-zero/next/. `web/sw.js` skips next/ so the redirect there is reached; keep that. `web/next/sw.js` only retires the old preview worker.
 - iPhone address bars show only the site name, so two pages of this site look the same there.
 - Push sign-up must go through the main worker (`subscribePush` in web/js/api.js). A second worker means a second subscription, and every reminder arrives twice.
+- Framework7's dark bar colour is half see-through, and its title bar fades out from the status bar down. With our short bar, `web/app.css` sets a solid colour and its own fade.
 - Framework7 9 has no `tabbar-labels`; a tab bar with icons needs `tabbar-icons`.
 - Raise `CACHE` in `web/sw.js` for any release that changes many files at once: that clears the old copies and reloads open pages, so old and new files can't mix.
 - In WebKit tests, give each case its own browser. Cases sharing one browser upset each other's service workers and look stuck.
